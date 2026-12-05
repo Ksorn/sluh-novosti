@@ -350,7 +350,13 @@ article p {{ margin:.2rem 0; }}
 .cat {{ display:inline-block; padding:0 .5rem; border-radius:4px; background:var(--chip); font-weight:600; }}
 footer {{ margin-top:2.5rem; color:var(--muted); font-size:.92rem; }}
 footer a {{ color:var(--accent); }}
-.src-title {{ margin:1.6rem 0 .6rem; font-size:1rem; color:var(--fg); }}
+html {{ scroll-behavior:smooth; }}
+@media (prefers-reduced-motion: reduce) {{ html {{ scroll-behavior:auto; }} }}
+.to-sources {{ display:inline-flex; align-items:center; gap:.4rem; min-height:44px; margin:.2rem 0 .6rem; padding:.4rem .9rem;
+  border:1px dashed var(--line); border-radius:10px; color:var(--accent); text-decoration:none; font-size:.95rem; }}
+.to-sources:hover, .to-sources:focus {{ border-style:solid; border-color:var(--accent); }}
+@media (min-width: 1000px) {{ .to-sources {{ display:flex; justify-content:space-between; margin-top:.8rem; }} }}
+.src-title {{ scroll-margin-top:1rem;  margin:1.6rem 0 .6rem; font-size:1rem; color:var(--fg); }}
 .sources {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:.4rem 2rem; }}
 .src-group h3 {{ margin:.6rem 0 .3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
 .src-group ul {{ margin:0; padding-left:1.1rem; }}
@@ -386,7 +392,8 @@ Kod udruga koje rijetko objavljuju i najnovija vijest može biti starija od neko
 <p class="ios-hint" id="push-msg" hidden></p>
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
 <div class="layout">
-<aside><h2>Kategorije</h2><nav aria-label="Kategorije">{chips}</nav></aside>
+<aside><h2>Kategorije</h2><nav aria-label="Kategorije">{chips}</nav>
+<a class="to-sources" href="#izvori">Izvori <span aria-hidden="true">↓</span></a></aside>
 <main>
 {"".join(rows) if rows else '<p class="empty">Još nema vijesti.</p>'}
 </main>
@@ -394,7 +401,7 @@ Kod udruga koje rijetko objavljuju i najnovija vijest može biti starija od neko
 <footer>
 <p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
 Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
-<h2 class="src-title">Izvori</h2>
+<h2 class="src-title" id="izvori">Izvori</h2>
 <div class="sources">{src_list}</div>
 <p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Bez kolačića i bez praćenja.
 Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez imena i e-maila); isključivanjem se briše.</p>
