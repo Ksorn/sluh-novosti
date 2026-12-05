@@ -93,6 +93,16 @@ html { scroll-behavior:smooth; }
   border:1px dashed var(--line); border-radius:10px; color:var(--accent); text-decoration:none; font-size:.95rem; }
 .to-sources:hover, .to-sources:focus { border-style:solid; border-color:var(--accent); }
 @media (min-width: 1000px) { .to-sources { display:flex; justify-content:space-between; margin-top:.8rem; } }
+.contact { display:grid; gap:.8rem; max-width:36rem; margin:.4rem 0 1.6rem; }
+.contact label { display:grid; gap:.3rem; color:var(--fg); font-size:.95rem; }
+.contact input, .contact textarea { font:inherit; font-size:1rem; padding:.6rem .75rem; min-height:44px; border:1px solid var(--line);
+  border-radius:10px; background:var(--chip); color:var(--fg); width:100%; }
+.contact textarea { resize:vertical; }
+.contact input:focus, .contact textarea:focus { outline:2px solid var(--accent); outline-offset:1px; }
+.contact button { justify-self:start; font:inherit; font-weight:600; min-height:44px; padding:.5rem 1.3rem; border:0; border-radius:10px;
+  background:var(--accent); color:var(--bg); cursor:pointer; }
+.contact .note { margin:0; font-size:.85rem; }
+.contact .hp { display:none; }
 .src-title { scroll-margin-top:1rem;  margin:1.6rem 0 .6rem; font-size:1rem; color:var(--fg); }
 .sources { display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:.4rem 2rem; }
 .src-group h3 { margin:.6rem 0 .3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
@@ -137,7 +147,7 @@ Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora. 
 <li><b>Zašto nema Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava, ni s javnih stranica udruga.
 Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ovdje pojavljivati automatski.</li>
 <li><b>Obavijesti:</b> dodirnite <b>Obavijesti</b> i dopustite ih u pregledniku. Na iPhoneu i iPadu obavijesti rade samo kad stranicu prvo dodate na početni zaslon (<b>Dijeli</b> → <b>Dodaj na početni zaslon</b>) i otvorite je s te ikone.</li>
-<li>Ako želite da vaš izvor dodamo ili uklonimo, <a href="mailto:shoxilabs.dev@gmail.com?subject=Sluh%20novosti%20-%20izvor">javite se</a>.</li>
+<li>Ako želite da vaš izvor dodamo ili uklonimo, <a href="#kontakt">javite se</a>.</li>
 </ul>
 </details>
 </section>
@@ -153,13 +163,27 @@ Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ov
 </div>
 <footer>
 <p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
-Ako želite da vaš izvor uklonimo ili dodamo, <a href="mailto:shoxilabs.dev@gmail.com?subject=Sluh%20novosti%20-%20izvor">javite se</a>.</p>
+Ako želite da vaš izvor uklonimo ili dodamo, <a href="#kontakt">javite se</a>.</p>
 <p><b>Mediji:</b> novinski portali objavljuju RSS samo za svoje najnovije članke (zadnjih nekoliko sati do dan-dva), pa se ovdje pojavljuju
 članci o sluhu objavljeni otkad ih pratimo. Takvi članci izlaze rijetko, pa ova kategorija raste polako.
 S nekih portala (Telegram, ICV, DubrovnikNet) uzimamo i rezultate njihove tražilice, pa se vide i stariji članci.</p>
 <h2 class="src-title" id="izvori">Izvori</h2>
 <div class="sources"><div class="src-group"><h3>Udruge</h3><ul><li><a href="https://dodir.hr/" rel="noopener">Savez Dodir</a></li><li><a href="https://hsgn.hr/" rel="noopener">Hrvatski savez gluhih i nagluhih</a></li><li><a href="https://videaturusluge.eu/" rel="noopener">Udruga (na)gluhih osoba Videatur</a></li><li><a href="https://zazeli.hr/" rel="noopener">Udruga Zaželi</a></li></ul></div><div class="src-group"><h3>Prava i institucije</h3><ul><li><a href="https://posi.hr/" rel="noopener">Pravobraniteljica za osobe s invaliditetom</a></li></ul></div><div class="src-group"><h3>Obrazovanje</h3><ul><li><a href="https://centar-sraskaj-zg.skole.hr/" rel="noopener">Centar Slava Raškaj Zagreb</a></li></ul></div><div class="src-group"><h3>Kultura</h3><ul><li><a href="https://www.dlan.hr/" rel="noopener">Udruga DLAN - kazalište i kultura Gluhih</a></li></ul></div><div class="src-group"><h3>Sport</h3><ul><li><a href="https://www.deflimpijski.hr/" rel="noopener">Hrvatski deflimpijski odbor</a></li></ul></div><div class="src-group"><h3>Mediji</h3><ul><li><a href="https://www.index.hr/" rel="noopener">Index.hr</a></li><li><a href="https://www.jutarnji.hr/" rel="noopener">Jutarnji list</a></li><li><a href="https://www.vecernji.hr/" rel="noopener">Večernji list</a></li><li><a href="https://www.tportal.hr/" rel="noopener">tportal</a></li><li><a href="https://www.24sata.hr/" rel="noopener">24sata</a></li><li><a href="https://www.novilist.hr/" rel="noopener">Novi list</a></li><li><a href="https://slobodnadalmacija.hr/" rel="noopener">Slobodna Dalmacija</a></li><li><a href="https://n1info.hr/" rel="noopener">N1 Hrvatska</a></li><li><a href="https://net.hr/" rel="noopener">Net.hr</a></li><li><a href="https://www.telegram.hr/" rel="noopener">Telegram.hr (pretraga)</a></li><li><a href="https://www.icv.hr/" rel="noopener">ICV - Informativni centar Virovitica (pretraga)</a></li><li><a href="https://www.dubrovniknet.hr/" rel="noopener">DubrovnikNet (pretraga)</a></li></ul></div><div class="src-group"><h3>Europa</h3><ul><li><a href="https://efhoh.org/" rel="noopener">EFHOH - Europska federacija nagluhih (engleski)</a></li></ul></div></div>
-<p>Zadnje osvježavanje: 05. 12. 2026. u 20:47 · <a href="feed.xml">RSS</a> · Ova stranica nema kolačića ni praćenja.
+<h2 class="src-title" id="kontakt">Javite se</h2>
+<p>Želite li da vaš izvor dodamo ili uklonimo, ili ste uočili grešku? Napišite nam.</p>
+<form class="contact" action="https://api.web3forms.com/submit" method="POST">
+<input type="hidden" name="access_key" value="ee25ac18-e898-4596-97db-908cd84966c2">
+<input type="hidden" name="subject" value="Sluh novosti - poruka s portala">
+<input type="hidden" name="from_name" value="Sluh novosti">
+<input type="hidden" name="redirect" value="https://shoxi-labs.github.io/sluh-novosti/hvala.html">
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label>Ime ili udruga <input name="name" required maxlength="120" autocomplete="name"></label>
+<label>Vaš e-mail (da vam možemo odgovoriti) <input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+<label>Poruka <textarea name="message" required rows="5" maxlength="4000" placeholder="npr. adresa stranice vaše udruge"></textarea></label>
+<button type="submit">Pošalji</button>
+<p class="note">Poruku dostavlja usluga Web3Forms. Ime, e-mail i poruku koristimo samo da vam odgovorimo.</p>
+</form>
+<p>Zadnje osvježavanje: 05. 12. 2026. u 20:51 · <a href="feed.xml">RSS</a> · Ova stranica nema kolačića ni praćenja.
 Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez imena i e-maila); isključivanjem se briše.</p>
 </footer>
 </div>
