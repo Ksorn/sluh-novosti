@@ -63,7 +63,7 @@
     },
     {
       "id": "dlan",
-      "name": "Udruga DLAN – kazalište i kultura Gluhih",
+      "name": "Udruga DLAN - kazalište i kultura Gluhih",
       "category": "Kultura",
       "region": "hr",
       "site": "https://www.dlan.hr/",
@@ -183,7 +183,7 @@
     },
     {
       "id": "efhoh",
-      "name": "EFHOH – Europska federacija nagluhih (engleski)",
+      "name": "EFHOH - Europska federacija nagluhih (engleski)",
       "category": "Europa",
       "region": "eu",
       "site": "https://efhoh.org/",
@@ -193,7 +193,7 @@
     },
     {
       "id": "edso",
-      "name": "EDSO – Europska sportska organizacija gluhih (engleski)",
+      "name": "EDSO - Europska sportska organizacija gluhih (engleski)",
       "category": "Sport",
       "region": "eu",
       "site": "https://www.edso.eu/",
@@ -203,7 +203,7 @@
     },
     {
       "id": "deaflympics",
-      "name": "ICSD – Deaflympics (engleski)",
+      "name": "ICSD - Deaflympics (engleski)",
       "category": "Sport",
       "region": "eu",
       "site": "https://deaflympics.com/",

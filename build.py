@@ -3,7 +3,7 @@
 
 Pokretanje:  python3 build.py
 Ulaz:   sources.json, keywords.json, data/items.json (dosad skupljene vijesti)
-Izlaz:  data/items.json, docs/index.html, docs/feed.xml
+Izlaz:  data/items.json, docs/index.html, docs/feed.xml, docs/karta.html (karta.py)
 
 Bez vanjskih knjižnica (samo standardni Python 3.9+).
 """
@@ -19,6 +19,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import karta
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "items.json"
@@ -70,7 +72,7 @@ def strip_html(text: str) -> str:
 def excerpt(text: str, limit: int = EXCERPT_CHARS) -> str:
     if len(text) <= limit:
         return text
-    cut = text[:limit].rsplit(" ", 1)[0].rstrip(",;:-–")
+    cut = text[:limit].rsplit(" ", 1)[0].rstrip(",;:--")
     return cut + " …"
 
 
@@ -254,6 +256,7 @@ def main() -> int:
     DATA.write_text(json.dumps(unique, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     DOCS.mkdir(exist_ok=True)
     (DOCS / "index.html").write_text(render_html(unique, sources, now), encoding="utf-8")
+    karta.write()
     (DOCS / "feed.xml").write_text(render_feed(unique[:50], now), encoding="utf-8")
     sw = DOCS / "sw.js"
     if sw.exists():
@@ -321,7 +324,7 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{SITE_TITLE} – {SITE_SUBTITLE}</title>
+<title>{SITE_TITLE} - {SITE_SUBTITLE}</title>
 <meta name="description" content="{SITE_SUBTITLE}. Sažeci vijesti udruga, institucija i medija s poveznicama na izvor.">
 <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE}" href="feed.xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -419,21 +422,24 @@ html {{ scroll-behavior:smooth; }}
 </div>
 </header>
 <section class="intro" aria-label="O portalu">
-<p><b>Ovdje su samo vijesti o sluhu</b> – o gluhima, nagluhima, gluhoslijepima, osobama s umjetnom pužnicom ili slušnim aparatom i o znakovnom jeziku.
+<p><b>Ovdje su samo vijesti o sluhu</b> - o gluhima, nagluhima, gluhoslijepima, osobama s umjetnom pužnicom ili slušnim aparatom i o znakovnom jeziku.
 Skupljaju se automatski sa stranica udruga, institucija i medija; od izvora koji pišu i o drugim temama uzimamo samo vijesti na tu temu.</p>
 <p><b>Koliko su stare vijesti:</b> prikazuju se vijesti iz {AGE_TEXT}, najnovije prve. Stranica se osvježava svaka 2 sata.
 Kod udruga koje rijetko objavljuju i najnovija vijest može biti starija od nekoliko mjeseci.</p>
 <p><b>Zašto nema objava s Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava sa svojih stranica, ni javnih stranica udruga.
 Zato ovdje nisu vijesti udruga koje objavljuju samo na Facebooku. Ako vodite udrugu, objave na vlastitoj web stranici (npr. u WordPressu)
-mogu se ovdje pojavljivati automatski – javite nam se.</p>
+mogu se ovdje pojavljivati automatski - javite nam se.</p>
+<p><b>Izvori:</b> vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
+Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
 </section>
 <p class="ios-hint" id="push-msg" hidden></p>
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
 <div class="layout">
 <aside><h2>Kategorije</h2><nav aria-label="Kategorije">{chips}</nav>
+<a class="to-sources" href="karta.html">Karta udruga <span aria-hidden="true">→</span></a>
 <a class="to-sources" href="#izvori">Izvori <span aria-hidden="true">↓</span></a></aside>
 <main>
-{"".join(rows)}<p class="empty" id="empty"{"" if not rows else " hidden"}>U ovoj kategoriji još nema vijesti.</p>
+{"".join(rows).replace(chr(8211), "-")}<p class="empty" id="empty"{"" if not rows else " hidden"}>U ovoj kategoriji još nema vijesti.</p>
 </main>
 </div>
 <footer>

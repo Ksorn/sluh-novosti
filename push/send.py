@@ -52,7 +52,7 @@ def main() -> int:
         print("Obavijesti nisu postavljene (nema PUSH_WORKER_URL / PUSH_ADMIN_TOKEN) - preskačem.")
         return 0
     if "--test" in sys.argv:
-        msg = {"title": "Sluh novosti", "body": "Probna obavijest – obavijesti rade.", "url": SITE_URL}
+        msg = {"title": "Sluh novosti", "body": "Probna obavijest - obavijesti rade.", "url": SITE_URL}
     else:
         items = json.loads(NEW_ITEMS.read_text(encoding="utf-8")) if NEW_ITEMS.exists() else []
         if not items:
