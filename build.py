@@ -262,14 +262,17 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
 }}
 * {{ box-sizing:border-box; }}
 body {{ margin:0; background:var(--bg); color:var(--fg); font:18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }}
-.wrap {{ max-width:46rem; margin:0 auto; padding:1.5rem 1.1rem 3rem; }}
+.wrap {{ max-width:70rem; margin:0 auto; padding:1.5rem 1.1rem 3rem; }}
 header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
 header p {{ margin:.3rem 0 0; color:var(--muted); }}
 nav {{ display:flex; flex-wrap:wrap; gap:.5rem; margin:1.4rem 0 .4rem; }}
 nav button {{ font:inherit; font-size:.95rem; padding:.45rem .9rem; min-height:44px; border:1px solid var(--line);
   border-radius:999px; background:var(--chip); color:var(--fg); cursor:pointer; }}
 nav button[aria-pressed="true"] {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
+main {{ display:grid; grid-template-columns:1fr; column-gap:2.5rem; }}
+@media (min-width: 900px) {{ main {{ grid-template-columns:1fr 1fr; }} }}
 article {{ padding:1.1rem 0; border-bottom:1px solid var(--line); }}
+article[hidden] {{ display:none; }}
 article h2 {{ margin:.2rem 0 .3rem; font-size:1.2rem; line-height:1.35; }}
 article a {{ color:var(--accent); text-decoration:none; }}
 article a:hover, article a:focus {{ text-decoration:underline; }}
@@ -278,7 +281,7 @@ article p {{ margin:.2rem 0; }}
 .cat {{ display:inline-block; padding:0 .5rem; border-radius:4px; background:var(--chip); font-weight:600; }}
 footer {{ margin-top:2.5rem; color:var(--muted); font-size:.92rem; }}
 footer a {{ color:var(--accent); }}
-.empty {{ color:var(--muted); padding:2rem 0; }}
+.empty {{ color:var(--muted); padding:2rem 0; grid-column:1 / -1; }}
 </style>
 </head>
 <body>

@@ -188,6 +188,7 @@
   "source": "Savez Dodir",
   "source_id": "dodir",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -271,6 +272,7 @@
   "source": "Savez Dodir",
   "source_id": "dodir",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -282,6 +284,7 @@
   "source": "Savez Dodir",
   "source_id": "dodir",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -293,6 +296,7 @@
   "source": "Hrvatski savez gluhih i nagluhih",
   "source_id": "hsgn",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -304,6 +308,7 @@
   "source": "Savez Dodir",
   "source_id": "dodir",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -315,6 +320,7 @@
   "source": "Savez Dodir",
   "source_id": "dodir",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -326,6 +332,7 @@
   "source": "Savez Dodir",
   "source_id": "dodir",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -337,6 +344,7 @@
   "source": "Savez Dodir",
   "source_id": "dodir",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -348,6 +356,7 @@
   "source": "Savez Dodir",
   "source_id": "dodir",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -359,6 +368,7 @@
   "source": "Savez Dodir",
   "source_id": "dodir",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -370,6 +380,7 @@
   "source": "Savez Dodir",
   "source_id": "dodir",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  },
  {
@@ -381,6 +392,7 @@
   "source": "Hrvatski savez gluhih i nagluhih",
   "source_id": "hsgn",
   "category": "Udruge",
+  "region": "hr",
   "first_seen": "2026-12-05T17:31:03.771759+00:00"
  }
 ]
