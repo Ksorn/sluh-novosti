@@ -136,7 +136,7 @@ Telefone, e-mail adrese i osobe za kontakt pogledajte na <a href="{e(data["izvor
 </div>
 <footer>
 <p>Popis prema <a href="{e(data["izvor"])}" rel="noopener">hsgn.hr/clanice</a> (stanje {e(data["stanje"])}). Točke su u središtu grada, ne na točnoj adresi.
-Obris karte: Natural Earth. Ako se nešto promijenilo ili vaša udruga nedostaje, javite se.</p>
+Obris karte: Natural Earth. Ako se nešto promijenilo ili vaša udruga nedostaje, <a href="mailto:shoxilabs.dev@gmail.com?subject=Sluh%20novosti%20-%20karta%20udruga">javite se</a> na shoxilabs.dev@gmail.com.</p>
 <p>Ova stranica nema kolačića ni praćenja.</p>
 </footer>
 </div>
