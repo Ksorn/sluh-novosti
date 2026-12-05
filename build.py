@@ -269,6 +269,9 @@ def main() -> int:
 CATEGORY_ORDER = ["Udruge", "Prava i institucije", "Obrazovanje", "Kultura", "Sport", "Mediji", "Europa"]
 # Kategorije koje stoje gore, između "Hrvatska" i "Sve"
 TOP_CATEGORIES = ["Europa"]
+# Ikone uz kategorije (na mobitelu mreža kvadratića); nepoznata kategorija dobije 📌
+CATEGORY_ICONS = {"Hrvatska": "🇭🇷", "Europa": "🇪🇺", "Sve": "📋", "Udruge": "🤝", "Prava i institucije": "⚖️",
+                  "Obrazovanje": "🎓", "Kultura": "🎭", "Sport": "⚽", "Mediji": "📰"}
 
 AGE_TEXT = {1: "posljednjih godinu dana", 2: "posljednje dvije godine", 3: "posljednje tri godine"}.get(
     MAX_AGE_DAYS // 365, f"posljednjih {MAX_AGE_DAYS} dana")
@@ -287,7 +290,9 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
     present = {i["category"] for i in items} | {s["category"] for s in sources}
     cats = [c for c in CATEGORY_ORDER if c in present] + sorted(present - set(CATEGORY_ORDER))
     def chip(attr: str, label: str, count: int) -> str:
-        return f'<button type="button" {attr}>{e(label)} <span class="n">{count}</span></button>'
+        icon = CATEGORY_ICONS.get(label, "📌")
+        return (f'<button type="button" {attr}><span class="ic" aria-hidden="true">{icon}</span>'
+                f'<span class="t">{e(label)}</span> <span class="n">{count}</span></button>')
     hr_count = sum(1 for i in items if i.get("region", "hr") == "hr")
     hr_default = hr_count > 0  # Hrvatska je prva i odabrana kad se stranica otvori
     chips = chip('data-region="hr" aria-pressed="true"', "Hrvatska", hr_count) if hr_default else ""
@@ -366,18 +371,27 @@ header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
 header p {{ margin:.3rem 0 0; color:var(--muted); }}
 .layout {{ display:grid; grid-template-columns:1fr; gap:0 3rem; margin-top:1.4rem; }}
 aside h2 {{ display:none; margin:0 0 .6rem; font-size:.85rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
-nav {{ display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 .4rem; }}
+nav {{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.45rem; margin:0 0 .6rem; }}
+@media (max-width: 359px) {{ nav {{ grid-template-columns:repeat(3, 1fr); }} }}
 nav .n {{ font-size:.8em; opacity:.7; margin-left:.15rem; }}
+nav .ic {{ font-size:1.5rem; line-height:1; }}
 @media (min-width: 1000px) {{
   .layout {{ grid-template-columns:14rem 1fr; }}
   aside {{ position:sticky; top:1rem; align-self:start; padding-top:1.1rem; }}
   aside h2 {{ display:block; }}
-  nav {{ flex-direction:column; flex-wrap:nowrap; gap:.3rem; }}
-  nav button {{ border-radius:10px; text-align:left; display:flex; justify-content:space-between; align-items:center; }}
+  nav {{ display:flex; flex-direction:column; flex-wrap:nowrap; gap:.3rem; }}
+}}
+nav button {{ font:inherit; font-size:.8rem; line-height:1.2; padding:.55rem .2rem .45rem; min-height:44px; border:1px solid var(--line);
+  border-radius:12px; background:var(--chip); color:var(--fg); cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:.3rem; text-align:center;
+  overflow-wrap:anywhere; hyphens:auto; }}
+@media (min-width: 1000px) {{
+  nav button {{ border-radius:10px; text-align:left; flex-direction:row; justify-content:flex-start; gap:.55rem;
+    padding:.45rem .9rem; font-size:.95rem; }}
+  nav .ic {{ font-size:1.1rem; }}
+  nav .t {{ flex:1; }}
   nav button[data-cat=""] {{ margin-bottom:.5rem; }}
 }}
-nav button {{ font:inherit; font-size:.95rem; padding:.45rem .9rem; min-height:44px; border:1px solid var(--line);
-  border-radius:999px; background:var(--chip); color:var(--fg); cursor:pointer; }}
 nav button[aria-pressed="true"] {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
 main {{ display:grid; grid-template-columns:1fr; column-gap:2.5rem; }}
 @media (min-width: 900px) {{ main {{ grid-template-columns:1fr 1fr; }} }}
@@ -436,6 +450,7 @@ Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.<
 <li><b>Starost vijesti:</b> udruge koje rijetko objavljuju mogu imati i najnoviju vijest staru nekoliko mjeseci.</li>
 <li><b>Zašto nema Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava, ni s javnih stranica udruga.
 Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ovdje pojavljivati automatski.</li>
+<li><b>Obavijesti:</b> dodirnite <b>Obavijesti</b> i dopustite ih u pregledniku. Na iPhoneu i iPadu obavijesti rade samo kad stranicu prvo dodate na početni zaslon (<b>Dijeli</b> → <b>Dodaj na početni zaslon</b>) i otvorite je s te ikone.</li>
 <li>Ako želite da vaš izvor dodamo ili uklonimo, javite se.</li>
 </ul>
 </details>
