@@ -1,5 +1,5 @@
 {
-  "_napomena": "filter: false = uzimaju se sve vijesti izvora; true = samo vijesti s ključnim riječima iz keywords.json. enabled: false = izvor je isključen. region: hr = Hrvatska (gumb Hrvatska), eu = Europa/svijet.",
+  "_napomena": "filter: false = sve vijesti izvora; true = samo s ključnim riječima iz keywords.json (include); \"strict\" = samo sa strožim popisom (strict) - za novinske portale. enabled: false = izvor isključen. region: hr = Hrvatska, eu = Europa/svijet.",
   "sources": [
     {
       "id": "dodir",
@@ -42,6 +42,146 @@
       "enabled": true
     },
     {
+      "id": "videatur",
+      "name": "Udruga (na)gluhih osoba Videatur",
+      "category": "Udruge",
+      "region": "hr",
+      "site": "https://videaturusluge.eu/",
+      "feed": "https://videaturusluge.eu/feed/",
+      "filter": false,
+      "enabled": true
+    },
+    {
+      "id": "zazeli",
+      "name": "Udruga Zaželi",
+      "category": "Udruge",
+      "region": "hr",
+      "site": "https://zazeli.hr/",
+      "feed": "https://zazeli.hr/feed/",
+      "filter": true,
+      "enabled": true
+    },
+    {
+      "id": "dlan",
+      "name": "Udruga DLAN – kazalište i kultura Gluhih",
+      "category": "Kultura",
+      "region": "hr",
+      "site": "https://www.dlan.hr/",
+      "feed": "https://www.dlan.hr/feed/",
+      "filter": false,
+      "enabled": true
+    },
+    {
+      "id": "deflimpijski",
+      "name": "Hrvatski deflimpijski odbor",
+      "category": "Sport",
+      "region": "hr",
+      "site": "https://www.deflimpijski.hr/",
+      "feed": "https://www.deflimpijski.hr/feed/",
+      "filter": false,
+      "enabled": true
+    },
+    {
+      "id": "hpo",
+      "name": "Hrvatski paraolimpijski odbor",
+      "category": "Sport",
+      "region": "hr",
+      "site": "https://www.hpo.hr/",
+      "feed": "https://www.hpo.hr/feed/",
+      "filter": true,
+      "enabled": true
+    },
+    {
+      "id": "index",
+      "name": "Index.hr",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://www.index.hr/",
+      "feed": "https://www.index.hr/rss",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
+      "id": "jutarnji",
+      "name": "Jutarnji list",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://www.jutarnji.hr/",
+      "feed": "https://www.jutarnji.hr/feed",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
+      "id": "vecernji",
+      "name": "Večernji list",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://www.vecernji.hr/",
+      "feed": "https://www.vecernji.hr/feeds/latest",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
+      "id": "tportal",
+      "name": "tportal",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://www.tportal.hr/",
+      "feed": "https://www.tportal.hr/rss",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
+      "id": "24sata",
+      "name": "24sata",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://www.24sata.hr/",
+      "feed": "https://www.24sata.hr/feeds/aktualno.xml",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
+      "id": "novilist",
+      "name": "Novi list",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://www.novilist.hr/",
+      "feed": "https://www.novilist.hr/feed/",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
+      "id": "slobodna",
+      "name": "Slobodna Dalmacija",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://slobodnadalmacija.hr/",
+      "feed": "https://slobodnadalmacija.hr/feed",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
+      "id": "n1",
+      "name": "N1 Hrvatska",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://n1info.hr/",
+      "feed": "https://n1info.hr/feed/",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
+      "id": "netHr",
+      "name": "Net.hr",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://net.hr/",
+      "feed": "https://net.hr/feed",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
       "id": "efhoh",
       "name": "EFHOH – Europska federacija nagluhih (engleski)",
       "category": "Europa",
@@ -52,13 +192,33 @@
       "enabled": true
     },
     {
+      "id": "edso",
+      "name": "EDSO – Europska sportska organizacija gluhih (engleski)",
+      "category": "Sport",
+      "region": "eu",
+      "site": "https://www.edso.eu/",
+      "feed": "https://www.edso.eu/feed/",
+      "filter": false,
+      "enabled": true
+    },
+    {
+      "id": "deaflympics",
+      "name": "ICSD – Deaflympics (engleski)",
+      "category": "Sport",
+      "region": "eu",
+      "site": "https://deaflympics.com/",
+      "feed": "https://deaflympics.com/feed/",
+      "filter": false,
+      "enabled": true
+    },
+    {
       "id": "google-news",
       "name": "Mediji (Google News)",
       "category": "Mediji",
       "region": "hr",
       "site": "https://news.google.com/",
       "feed": "https://news.google.com/rss/search?q=gluhi+OR+gluhe+OR+gluhih+OR+nagluhi+OR+nagluhe+OR+nagluhih+OR+%22umjetna+pu%C5%BEnica%22+OR+%22umjetnu+pu%C5%BEnicu%22+OR+%22znakovni+jezik%22+OR+%22znakovnog+jezika%22+OR+%22slu%C5%A1ni+aparat%22+when:30d&hl=hr&gl=HR&ceid=HR:hr",
-      "filter": true,
+      "filter": "strict",
       "enabled": false
     }
   ]

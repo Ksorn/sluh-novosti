@@ -1,0 +1,172 @@
+// Sluh novosti - Cloudflare Worker za obavijesti (Web Push).
+//
+// Pamti samo adrese za dostavu obavijesti koje daje preglednik (bez imena, e-maila ili drugih podataka),
+// zadnju poruku za obavijest i svoje VAPID ključeve (stvori ih sam pri prvom pozivu; nitko ih ne kopira).
+//
+// Postavke u Cloudflareu (Worker → Settings → Bindings / Variables and Secrets):
+//   KV namespace binding:  SUBS            (spremište)
+//   Variable:              ALLOWED_ORIGIN = https://ksorn.github.io
+//   Secret:                ADMIN_TOKEN     (lozinka po izboru; ista kao GitHub secret PUSH_ADMIN_TOKEN)
+//
+// Javno:      GET /key   POST /subscribe {endpoint}   POST /unsubscribe {endpoint}   GET /latest
+// S lozinkom: POST /notify {title, body, url, offset}  - šalje do 45 obavijesti po pozivu, vraća next_offset
+
+const SITE = "https://ksorn.github.io/sluh-novosti/";
+const BATCH = 45; // besplatni Workers: najviše 50 vanjskih poziva po zahtjevu
+
+const PUSH_HOSTS = [
+  /(^|\.)fcm\.googleapis\.com$/,          // Chrome, Edge, Android, Samsung Internet
+  /(^|\.)push\.services\.mozilla\.com$/,  // Firefox
+  /(^|\.)push\.apple\.com$/,              // Safari, iPhone
+  /(^|\.)notify\.windows\.com$/,          // stariji Edge
+];
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const cors = {
+      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Access-Control-Max-Age": "86400",
+    };
+    const json = (data, status = 200) =>
+      new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...cors } });
+
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+
+    try {
+      if (url.pathname === "/key" && request.method === "GET") {
+        return json({ key: (await vapidKeys(env)).publicKey });
+      }
+
+      if (url.pathname === "/latest" && request.method === "GET") {
+        const latest = await env.SUBS.get("latest", "json");
+        return json(latest || { title: "Sluh novosti", body: "Stigle su nove vijesti.", url: SITE });
+      }
+
+      if (url.pathname === "/subscribe" && request.method === "POST") {
+        const endpoint = validEndpoint(await readEndpoint(request));
+        if (!endpoint) return json({ error: "neispravna adresa" }, 400);
+        await env.SUBS.put("s:" + (await hash(endpoint)), "", { metadata: { e: endpoint } });
+        return json({ ok: true });
+      }
+
+      if (url.pathname === "/unsubscribe" && request.method === "POST") {
+        const endpoint = await readEndpoint(request);
+        if (endpoint) await env.SUBS.delete("s:" + (await hash(endpoint)));
+        return json({ ok: true });
+      }
+
+      if (url.pathname === "/notify" && request.method === "POST") {
+        if (!authorized(request, env)) return json({ error: "nije dopušteno" }, 401);
+        const msg = await request.json();
+        const offset = Math.max(0, Number(msg.offset) || 0);
+        if (offset === 0) {
+          await env.SUBS.put("latest", JSON.stringify({
+            title: String(msg.title || "Sluh novosti").slice(0, 120),
+            body: String(msg.body || "").slice(0, 300),
+            url: String(msg.url || SITE).slice(0, 500),
+          }));
+        }
+        const all = await listEndpoints(env);
+        const batch = all.slice(offset, offset + BATCH);
+        const keys = await vapidKeys(env);
+        let sent = 0, removed = 0;
+        const jwtCache = {};
+        for (const ep of batch) {
+          const aud = new URL(ep).origin;
+          jwtCache[aud] = jwtCache[aud] || (await vapidJwt(keys, aud));
+          const r = await fetch(ep, {
+            method: "POST",
+            headers: { Authorization: `vapid t=${jwtCache[aud]}, k=${keys.publicKey}`, TTL: "86400", Urgency: "normal" },
+            body: "",
+          });
+          if (r.ok) sent++;
+          else if (r.status === 404 || r.status === 410) { // obavijesti isključene ili preglednik obrisan
+            await env.SUBS.delete("s:" + (await hash(ep)));
+            removed++;
+          }
+        }
+        const next = offset + BATCH < all.length ? offset + BATCH - removed : null;
+        return json({ total: all.length, sent, removed, next_offset: next });
+      }
+
+      return json({ error: "nema" }, 404);
+    } catch (err) {
+      return json({ error: "greška" }, 500);
+    }
+  },
+};
+
+async function listEndpoints(env) {
+  const out = [];
+  let cursor;
+  do {
+    const page = await env.SUBS.list({ prefix: "s:", cursor });
+    for (const k of page.keys) if (k.metadata && k.metadata.e) out.push(k.metadata.e);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return out;
+}
+
+// --- VAPID (ES256), ključevi se stvore jednom i čuvaju u KV ---
+async function vapidKeys(env) {
+  let stored = await env.SUBS.get("vapid", "json");
+  if (!stored) {
+    const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const priv = await crypto.subtle.exportKey("jwk", pair.privateKey);
+    const pub = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
+    stored = { jwk: priv, publicKey: b64u(pub) };
+    await env.SUBS.put("vapid", JSON.stringify(stored));
+  }
+  const key = await crypto.subtle.importKey("jwk", stored.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  return { key, publicKey: stored.publicKey };
+}
+
+async function vapidJwt(keys, aud) {
+  const enc = (o) => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const unsigned = `${enc({ typ: "JWT", alg: "ES256" })}.${enc({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: SITE })}`;
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keys.key, new TextEncoder().encode(unsigned));
+  return `${unsigned}.${b64u(new Uint8Array(sig))}`;
+}
+
+function b64u(bytes) {
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function readEndpoint(request) {
+  try {
+    const data = await request.json();
+    return typeof data.endpoint === "string" ? data.endpoint : "";
+  } catch {
+    return "";
+  }
+}
+
+function validEndpoint(endpoint) {
+  if (!endpoint || endpoint.length > 1000) return "";
+  try {
+    const u = new URL(endpoint);
+    if (u.protocol !== "https:") return "";
+    return PUSH_HOSTS.some((re) => re.test(u.hostname)) ? endpoint : "";
+  } catch {
+    return "";
+  }
+}
+
+function authorized(request, env) {
+  const got = request.headers.get("Authorization") || "";
+  const want = "Bearer " + (env.ADMIN_TOKEN || "");
+  if (!env.ADMIN_TOKEN || got.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < got.length; i++) diff |= got.charCodeAt(i) ^ want.charCodeAt(i);
+  return diff === 0;
+}
+
+async function hash(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
+}

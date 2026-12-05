@@ -1,5 +1,5 @@
 {
-  "_napomena": "Regularni izrazi (bez obzira na velika i mala slova). Vijest prolazi ako naslov ili tekst sadrži barem jedan izraz iz 'include', a nijedan iz 'exclude'. \\b = početak riječi.",
+  "_napomena": "Regularni izrazi (bez obzira na velika i mala slova). Vijest prolazi ako naslov ili tekst sadrži barem jedan izraz iz 'include', a nijedan iz 'exclude'. \\b = početak riječi. 'strict' se koristi za novinske portale (bez općenite riječi 'sluh', da ne prolaze izrazi poput 'imati sluha za').",
   "include": [
     "\\bgluh",
     "\\bnagluh",
@@ -24,6 +24,26 @@
   ],
   "exclude": [
     "sluh za (glazbu|muziku)",
-    "glazbeni sluh"
+    "glazbeni sluh",
+    "gluh\\w* doba",
+    "gluh\\w* telefon",
+    "ostal\\w* gluh",
+    "oglu(h|š)\\w* (na|za)",
+    "sluha za",
+    "sluh za"
+  ],
+  "strict": [
+    "\\bgluh",
+    "\\bnagluh",
+    "gluhoslijep",
+    "oštećen\\w* sluh",
+    "gubit\\w* sluh",
+    "slušn\\w* (aparat|pomagal)",
+    "pužnic",
+    "kohlear",
+    "znakovn\\w* jezi",
+    "\\bHZJ\\b",
+    "tinitus",
+    "deflimpij"
   ]
 }

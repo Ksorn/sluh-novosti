@@ -26,11 +26,15 @@ DOCS = ROOT / "docs"
 
 SITE_TITLE = "Sluh novosti"
 SITE_SUBTITLE = "Vijesti za gluhe, nagluhe, osobe s umjetnom pužnicom i njihove obitelji"
-SITE_URL = ""  # npr. "https://korisnik.github.io/sluh-novosti/" - za feed.xml
+SITE_URL = "https://ksorn.github.io/sluh-novosti/"
+
+# Obavijesti (Web Push) - vidi push/README.md. Prazno = gumb za obavijesti se ne prikazuje.
+PUSH_WORKER_URL = ""      # npr. "https://sluh-novosti.korisnik.workers.dev"
+NEW_ITEMS = ROOT / ".new-items.json"  # nove vijesti ovog osvježavanja, za push/send.py
 
 MAX_AGE_DAYS = 730      # starije vijesti se ne prikazuju
 MAX_ITEMS = 400         # koliko vijesti se najviše čuva
-EXCERPT_CHARS = 240     # duljina izvatka (kratko - samo sažetak, cijeli tekst je na izvoru)
+EXCERPT_CHARS = 140     # duljina izvatka (kratko - samo sažetak, cijeli tekst je na izvoru)
 TIMEOUT = 25
 USER_AGENT = "SluhNovosti/1.0 (+RSS agregator, nekomercijalni)"
 
@@ -143,12 +147,16 @@ def main() -> int:
     sources = [s for s in load_json(ROOT / "sources.json", {})["sources"] if s.get("enabled", True)]
     kw = load_json(ROOT / "keywords.json", {"include": [], "exclude": []})
     include = [re.compile(p, re.I) for p in kw["include"]]
+    strict = [re.compile(p, re.I) for p in kw.get("strict", kw["include"])]
     exclude = [re.compile(p, re.I) for p in kw.get("exclude", [])]
 
-    def relevant(text: str) -> bool:
-        return any(p.search(text) for p in include) and not any(p.search(text) for p in exclude)
+    def relevant(text: str, mode) -> bool:
+        words = strict if mode == "strict" else include
+        return any(p.search(text) for p in words) and not any(p.search(text) for p in exclude)
 
     items: dict[str, dict] = {i["id"]: i for i in load_json(DATA, [])}
+    known_sources = {i["source_id"] for i in items.values()}
+    fresh: list[dict] = []
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(days=MAX_AGE_DAYS)
     status = []
@@ -165,7 +173,7 @@ def main() -> int:
             if not e["title"] or not e["link"] or JUNK_TITLE.search(e["title"]):
                 continue
             summary = strip_html(e["summary"])
-            if src.get("filter") and not relevant(f"{e['title']} {summary}"):
+            if src.get("filter") and not relevant(f"{e['title']} {summary}", src["filter"]):
                 continue
             d = parse_date(e["date"]) or now
             if d < cutoff:
@@ -179,8 +187,7 @@ def main() -> int:
                     title = re.sub(rf"\s+-\s+{re.escape(e['origin'])}\s*$", "", title)
                 summary = ""
             iid = item_id(e["link"], title)
-            if iid not in items:
-                new += 1
+            is_new = iid not in items
             items[iid] = {
                 "id": iid,
                 "title": title,
@@ -193,6 +200,11 @@ def main() -> int:
                 "region": src.get("region", "hr"),
                 "first_seen": items.get(iid, {}).get("first_seen", now.isoformat()),
             }
+            if is_new:
+                new += 1
+                # za obavijest: samo nove vijesti iz izvora koji je već bio praćen, i ne starije od 3 dana
+                if src["id"] in known_sources and d > now - timedelta(days=3):
+                    fresh.append(items[iid])
         log(f"[{src['id']}] {len(entries)} u feedu, {new} novih")
         status.append({"id": src["id"], "ok": True, "new": new})
 
@@ -211,12 +223,21 @@ def main() -> int:
     DOCS.mkdir(exist_ok=True)
     (DOCS / "index.html").write_text(render_html(unique, sources, now), encoding="utf-8")
     (DOCS / "feed.xml").write_text(render_feed(unique[:50], now), encoding="utf-8")
-    log(f"Ukupno vijesti: {len(unique)}")
+    sw = DOCS / "sw.js"
+    if sw.exists():
+        text = sw.read_text(encoding="utf-8")
+        text = re.sub(r"const PUSH_WORKER_URL = '[^']*';", f"const PUSH_WORKER_URL = '{PUSH_WORKER_URL}';", text)
+        sw.write_text(text, encoding="utf-8")
+    kept = {i["id"] for i in unique}
+    fresh = [i for i in fresh if i["id"] in kept]
+    fresh.sort(key=lambda i: i["date"], reverse=True)
+    NEW_ITEMS.write_text(json.dumps(fresh, ensure_ascii=False), encoding="utf-8")
+    log(f"Ukupno vijesti: {len(unique)}, novih za obavijest: {len(fresh)}")
     return 0 if any(s["ok"] for s in status) else 1
 
 
 # Redoslijed gumbâ iza "Sve" i "Hrvatska"; kategorije kojih nema ovdje idu iza, po abecedi
-CATEGORY_ORDER = ["Udruge", "Prava i institucije", "Obrazovanje", "Mediji", "Europa"]
+CATEGORY_ORDER = ["Udruge", "Prava i institucije", "Obrazovanje", "Kultura", "Sport", "Mediji", "Europa"]
 
 MONTHS = ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja",
           "kolovoza", "rujna", "listopada", "studenoga", "prosinca"]
@@ -284,6 +305,7 @@ header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
   border-radius:10px; background:var(--chip); color:var(--fg); cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; }}
 .tools button svg {{ width:20px; height:20px; }}
 .tools button[hidden] {{ display:none; }}
+#push[aria-pressed="true"] {{ border-color:var(--accent); color:var(--accent); font-weight:600; }}
 #install {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
 .ios-hint {{ margin:.8rem 0 0; padding:.7rem .9rem; border-radius:10px; background:var(--chip); font-size:.95rem; }}
 .ios-hint[hidden] {{ display:none; }}
@@ -328,12 +350,16 @@ footer a {{ color:var(--accent); }}
 <div class="tools">
 <button type="button" id="install" hidden>
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Dodaj na početni zaslon</button>
+<button type="button" id="push" hidden aria-pressed="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+<span id="push-label">Obavijesti</span></button>
 <button type="button" id="theme" aria-label="Promijeni temu">
 <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
 <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
 <span id="theme-label">Tamno</span></button>
 </div>
 </header>
+<p class="ios-hint" id="push-msg" hidden></p>
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
 <div class="layout">
 <aside><h2>Kategorije</h2><nav aria-label="Kategorije">{chips}</nav></aside>
@@ -346,7 +372,8 @@ footer a {{ color:var(--accent); }}
 Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
 <p>Izvori:</p>
 <ul>{src_list}</ul>
-<p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Bez kolačića i bez praćenja.</p>
+<p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Bez kolačića i bez praćenja.
+Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez imena i e-maila); isključivanjem se briše.</p>
 </footer>
 </div>
 <script>
@@ -386,6 +413,53 @@ Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
   }});
   window.addEventListener('appinstalled', function () {{ installBtn.hidden = true; }});
   if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) installBtn.hidden = false;
+
+  /* Obavijesti (Web Push) - bez e-maila i prijave: preglednik pita "Dopusti obavijesti?" */
+  var PUSH_URL = {json.dumps(PUSH_WORKER_URL)};
+  var pushBtn = document.getElementById('push'), pushLabel = document.getElementById('push-label'), pushMsg = document.getElementById('push-msg');
+  var say = function (t) {{ pushMsg.textContent = t; pushMsg.hidden = !t; }};
+  var keyBytes = function (b64) {{
+    var s = (b64 + '===='.slice(b64.length % 4)).replace(/-/g, '+').replace(/_/g, '/'), raw = atob(s), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }};
+  var setPush = function (on) {{
+    pushBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    pushLabel.textContent = on ? 'Obavijesti uključene' : 'Obavijesti';
+  }};
+  var post = function (path, sub) {{
+    return fetch(PUSH_URL + path, {{ method: 'POST', headers: {{ 'Content-Type': 'application/json' }}, body: JSON.stringify({{ endpoint: sub.endpoint }}) }});
+  }};
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (PUSH_URL && 'serviceWorker' in navigator && (('PushManager' in window) || isIOS)) {{
+    pushBtn.hidden = false;
+    if ('PushManager' in window) navigator.serviceWorker.ready.then(function (reg) {{
+      return reg.pushManager.getSubscription();
+    }}).then(function (sub) {{ setPush(!!sub); }});
+    pushBtn.addEventListener('click', function () {{
+      say('');
+      if (!('PushManager' in window)) {{
+        say(isIOS && !standalone ? 'Na iPhoneu obavijesti rade kad stranicu dodate na početni zaslon (Dijeli → Dodaj na početni zaslon) i otvorite je odande.'
+                                : 'Ovaj preglednik ne podržava obavijesti.');
+        return;
+      }}
+      navigator.serviceWorker.ready.then(function (reg) {{
+        return reg.pushManager.getSubscription().then(function (sub) {{
+          if (sub) {{ // isključi
+            return post('/unsubscribe', sub).catch(function () {{}}).then(function () {{ return sub.unsubscribe(); }})
+              .then(function () {{ setPush(false); say('Obavijesti su isključene.'); }});
+          }}
+          return Notification.requestPermission().then(function (perm) {{
+            if (perm !== 'granted') {{ say('Obavijesti nisu dopuštene. Možete ih dopustiti u postavkama preglednika.'); return; }}
+            return fetch(PUSH_URL + '/key').then(function (r) {{ return r.json(); }})
+              .then(function (k) {{ return reg.pushManager.subscribe({{ userVisibleOnly: true, applicationServerKey: keyBytes(k.key) }}); }})
+              .then(function (s) {{ return post('/subscribe', s).then(function (r) {{ if (!r.ok) throw new Error(); }}); }})
+              .then(function () {{ setPush(true); say('Obavijesti su uključene. Javit ćemo vam kad stignu nove vijesti.'); }});
+          }});
+        }});
+      }}).catch(function () {{ say('Uključivanje obavijesti nije uspjelo. Pokušajte ponovno kasnije.'); }});
+    }});
+  }}
 
   /* Filter */
   var buttons = document.querySelectorAll('nav button');

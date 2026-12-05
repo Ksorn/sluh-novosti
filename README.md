@@ -64,3 +64,7 @@ Prikazuju se samo naslovi i vrlo kratki izvadci s poveznicom na izvor. Na zahtje
 - `docs/sw.js` pamti zadnje učitane vijesti, pa stranica radi i bez interneta. Uvijek prvo pokuša mrežu.
 - Gumb **Tamno / Svijetlo** gore desno. Zadano prati postavku mobitela ili računala, a izbor se pamti samo u pregledniku (localStorage, nije kolačić).
 - Ikona: `docs/icons/icon.svg`. PNG verzije treba ponovno napraviti ako se ikona promijeni.
+
+## Obavijesti
+
+Gumb **🔔 Obavijesti** (bez e-maila, samo „Dopusti obavijesti”). Postavljanje i opis: [`push/README.md`](push/README.md).
