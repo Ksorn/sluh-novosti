@@ -254,15 +254,16 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
     cats = [c for c in CATEGORY_ORDER if c in present] + sorted(present - set(CATEGORY_ORDER))
     def chip(attr: str, label: str, count: int) -> str:
         return f'<button type="button" {attr}>{e(label)} <span class="n">{count}</span></button>'
-    chips = chip('data-cat="" aria-pressed="true"', "Sve", len(items))
     hr_count = sum(1 for i in items if i.get("region", "hr") == "hr")
-    if hr_count:
-        chips += chip('data-region="hr"', "Hrvatska", hr_count)
+    hr_default = hr_count > 0  # Hrvatska je prva i odabrana kad se stranica otvori
+    chips = chip('data-region="hr" aria-pressed="true"', "Hrvatska", hr_count) if hr_default else ""
+    chips += chip(f'data-cat="" aria-pressed="{"false" if hr_default else "true"}"', "Sve", len(items))
     chips += "".join(chip(f'data-cat="{e(c)}"', c, sum(1 for i in items if i["category"] == c)) for c in cats)
     rows = []
     for it in items:
         rows.append(
-            f'<article data-cat="{e(it["category"])}" data-region="{e(it.get("region", "hr"))}">'
+            f'<article data-cat="{e(it["category"])}" data-region="{e(it.get("region", "hr"))}"'
+            + (" hidden" if hr_default and it.get("region", "hr") != "hr" else "") + ">"
             f'<p class="meta"><span class="cat">{e(it["category"])}</span> '
             f'<time datetime="{e(it["date"])}">{hr_date(it["date"])}</time> · {e(it["source"])}</p>'
             f'<h2><a href="{e(it["link"])}" rel="noopener">{e(it["title"])}</a></h2>'
@@ -327,7 +328,7 @@ nav .n {{ font-size:.8em; opacity:.7; margin-left:.15rem; }}
   aside h2 {{ display:block; }}
   nav {{ flex-direction:column; flex-wrap:nowrap; gap:.3rem; }}
   nav button {{ border-radius:10px; text-align:left; display:flex; justify-content:space-between; align-items:center; }}
-  nav button[data-region="hr"] {{ margin-bottom:.5rem; }}
+  nav button[data-cat=""] {{ margin-bottom:.5rem; }}
 }}
 nav button {{ font:inherit; font-size:.95rem; padding:.45rem .9rem; min-height:44px; border:1px solid var(--line);
   border-radius:999px; background:var(--chip); color:var(--fg); cursor:pointer; }}
