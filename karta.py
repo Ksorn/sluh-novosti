@@ -74,7 +74,7 @@ def render(site_title: str = "Sluh novosti") -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Karta udruga gluhih i nagluhih - {e(site_title)}</title>
+<title>Karta udruga HSGN-a - {e(site_title)}</title>
 <meta name="description" content="Karta udruga gluhih i nagluhih u Hrvatskoj (članice Hrvatskog saveza gluhih i nagluhih), s adresama.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -120,7 +120,7 @@ footer {{ margin-top:2rem; color:var(--muted); font-size:.92rem; }}
 <body>
 <div class="wrap">
 <a class="back" href="./">← Vijesti</a>
-<h1>Karta udruga gluhih i nagluhih</h1>
+<h1>Karta udruga HSGN-a</h1>
 <p class="lead">{len(udruge)} udruga članica Hrvatskog saveza gluhih i nagluhih. Dodirnite točku na karti za naziv i adresu udruge.
 Telefone, e-mail adrese i osobe za kontakt pogledajte na <a href="{e(data["izvor"])}" rel="noopener">popisu članica HSGN-a</a>.</p>
 <div class="grid">
