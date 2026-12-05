@@ -524,7 +524,7 @@ Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ov
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
 <div class="search" role="search">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-<input type="search" id="q" placeholder="Traži vijesti, npr. znakovni jezik" aria-label="Traži vijesti" autocomplete="off" enterkeyhint="search">
+<input type="search" id="q" placeholder="Traži vijesti, npr. gluhi" aria-label="Traži vijesti" autocomplete="off" enterkeyhint="search">
 <button type="button" id="q-clear" aria-label="Obriši traženje" hidden>×</button>
 </div>
 <p class="found" id="found" role="status" aria-live="polite" hidden></p>
