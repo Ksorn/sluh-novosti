@@ -255,15 +255,35 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
 <title>{SITE_TITLE} – {SITE_SUBTITLE}</title>
 <meta name="description" content="{SITE_SUBTITLE}. Sažeci vijesti udruga, institucija i medija s poveznicama na izvor.">
 <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE}" href="feed.xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b5c8a">
+<meta name="apple-mobile-web-app-title" content="Sluh novosti">
+<script>
+/* Tema prije crtanja stranice (bez bljeska). Izbor se pamti samo u pregledniku (localStorage), ne šalje se nikamo. */
+(function () {{ try {{ var t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); }} catch (e) {{}} }})();
+</script>
 <style>
-:root {{ --bg:#fbfaf7; --fg:#1d1d1f; --muted:#5b5b63; --line:#e3e0d8; --accent:#0b5c8a; --chip:#eef3f6; }}
+:root {{ --bg:#fbfaf7; --fg:#1d1d1f; --muted:#5b5b63; --line:#e3e0d8; --accent:#0b5c8a; --chip:#eef3f6; color-scheme:light; }}
+:root[data-theme="dark"] {{ --bg:#16181b; --fg:#ececec; --muted:#a6a6ad; --line:#2c2f34; --accent:#7cc1ea; --chip:#22282e; color-scheme:dark; }}
 @media (prefers-color-scheme: dark) {{
-  :root {{ --bg:#16181b; --fg:#ececec; --muted:#a6a6ad; --line:#2c2f34; --accent:#7cc1ea; --chip:#22282e; }}
+  :root:not([data-theme="light"]) {{ --bg:#16181b; --fg:#ececec; --muted:#a6a6ad; --line:#2c2f34; --accent:#7cc1ea; --chip:#22282e; color-scheme:dark; }}
 }}
 * {{ box-sizing:border-box; }}
 body {{ margin:0; background:var(--bg); color:var(--fg); font:18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }}
 .wrap {{ max-width:70rem; margin:0 auto; padding:1.5rem 1.1rem 3rem; }}
+header {{ display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:.8rem 1.5rem; }}
 header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
+.tools {{ display:flex; gap:.5rem; flex-wrap:wrap; }}
+.tools button {{ font:inherit; font-size:.92rem; min-height:44px; padding:.4rem .85rem; border:1px solid var(--line);
+  border-radius:10px; background:var(--chip); color:var(--fg); cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; }}
+.tools button svg {{ width:20px; height:20px; }}
+.tools button[hidden] {{ display:none; }}
+#install {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
+.ios-hint {{ margin:.8rem 0 0; padding:.7rem .9rem; border-radius:10px; background:var(--chip); font-size:.95rem; }}
+.ios-hint[hidden] {{ display:none; }}
 header p {{ margin:.3rem 0 0; color:var(--muted); }}
 nav {{ display:flex; flex-wrap:wrap; gap:.5rem; margin:1.4rem 0 .4rem; }}
 nav button {{ font:inherit; font-size:.95rem; padding:.45rem .9rem; min-height:44px; border:1px solid var(--line);
@@ -287,9 +307,20 @@ footer a {{ color:var(--accent); }}
 <body>
 <div class="wrap">
 <header>
+<div>
 <h1>{SITE_TITLE}</h1>
 <p>{SITE_SUBTITLE}</p>
+</div>
+<div class="tools">
+<button type="button" id="install" hidden>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Dodaj na početni zaslon</button>
+<button type="button" id="theme" aria-label="Promijeni temu">
+<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<span id="theme-label">Tamno</span></button>
+</div>
 </header>
+<p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
 <nav aria-label="Kategorije"><button type="button" data-cat="" aria-pressed="true">Sve</button>{chips}</nav>
 <main>
 {"".join(rows) if rows else '<p class="empty">Još nema vijesti.</p>'}
@@ -304,6 +335,43 @@ Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
 </div>
 <script>
 (function () {{
+  /* Svijetlo / tamno */
+  var root = document.documentElement, themeBtn = document.getElementById('theme'), label = document.getElementById('theme-label');
+  var dark = function () {{
+    var t = root.getAttribute('data-theme');
+    return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }};
+  var showTheme = function () {{
+    var d = dark();
+    label.textContent = d ? 'Svijetlo' : 'Tamno';
+    themeBtn.querySelector('.i-sun').style.display = d ? '' : 'none';
+    themeBtn.querySelector('.i-moon').style.display = d ? 'none' : '';
+    themeBtn.setAttribute('aria-label', d ? 'Uključi svijetlu temu' : 'Uključi tamnu temu');
+  }};
+  themeBtn.addEventListener('click', function () {{
+    var t = dark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try {{ localStorage.setItem('tema', t); }} catch (e) {{}}
+    showTheme();
+  }});
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showTheme);
+  showTheme();
+
+  /* Instalacija (PWA) */
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var installBtn = document.getElementById('install'), deferred = null;
+  window.addEventListener('beforeinstallprompt', function (ev) {{
+    ev.preventDefault(); deferred = ev; installBtn.hidden = false;
+  }});
+  installBtn.addEventListener('click', function () {{
+    if (deferred) {{ deferred.prompt(); deferred.userChoice.then(function () {{ deferred = null; installBtn.hidden = true; }}); }}
+    else document.getElementById('ios-hint').hidden = false;
+  }});
+  window.addEventListener('appinstalled', function () {{ installBtn.hidden = true; }});
+  if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) installBtn.hidden = false;
+
+  /* Filter */
   var buttons = document.querySelectorAll('nav button');
   var articles = document.querySelectorAll('article');
   buttons.forEach(function (b) {{

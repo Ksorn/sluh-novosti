@@ -57,3 +57,10 @@ Pa otvori `docs/index.html` u pregledniku.
 ## Izvori i autorska prava
 
 Prikazuju se samo naslovi i vrlo kratki izvadci s poveznicom na izvor. Na zahtjev izvora njegove se vijesti uklanjaju (`"enabled": false` i brisanje iz `data/items.json`).
+
+## Aplikacija (PWA) i tema
+
+- Stranicu se može dodati na početni zaslon mobitela (`docs/manifest.webmanifest`, ikone u `docs/icons/`). Na Androidu se pokaže gumb **Dodaj na početni zaslon**, a na iPhoneu uputa (Dijeli → Dodaj na početni zaslon).
+- `docs/sw.js` pamti zadnje učitane vijesti, pa stranica radi i bez interneta. Uvijek prvo pokuša mrežu.
+- Gumb **Tamno / Svijetlo** gore desno. Zadano prati postavku mobitela ili računala, a izbor se pamti samo u pregledniku (localStorage, nije kolačić).
+- Ikona: `docs/icons/icon.svg`. PNG verzije treba ponovno napraviti ako se ikona promijeni.
