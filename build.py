@@ -29,9 +29,9 @@ DOCS = ROOT / "docs"
 SITE_TITLE = "Sluh novosti"
 SITE_SUBTITLE = "Vijesti za gluhe, nagluhe, osobe s umjetnom pužnicom i njihove obitelji"
 SITE_URL = "https://shoxi-labs.github.io/sluh-novosti/"
-CONTACT_EMAIL = "shoxilabs.dev@gmail.com"
-# "javite se" otvara e-mail s već upisanim naslovom
-CONTACT_HREF = f"mailto:{CONTACT_EMAIL}?subject=Sluh%20novosti%20-%20izvor"
+# Obrazac "Javite se": poruke šalje Web3Forms na e-mail vlasnika (adresa se na stranici ne vidi).
+# Ključ nije tajna - njime se poruke mogu samo poslati, ne i čitati.
+WEB3FORMS_KEY = "ee25ac18-e898-4596-97db-908cd84966c2"
 
 # Obavijesti (Web Push) - vidi push/README.md. Prazno = gumb za obavijesti se ne prikazuje.
 PUSH_WORKER_URL = "https://sluh-novosti.shoxilabs-dev.workers.dev"      # npr. "https://sluh-novosti.korisnik.workers.dev"
@@ -422,6 +422,16 @@ html {{ scroll-behavior:smooth; }}
   border:1px dashed var(--line); border-radius:10px; color:var(--accent); text-decoration:none; font-size:.95rem; }}
 .to-sources:hover, .to-sources:focus {{ border-style:solid; border-color:var(--accent); }}
 @media (min-width: 1000px) {{ .to-sources {{ display:flex; justify-content:space-between; margin-top:.8rem; }} }}
+.contact {{ display:grid; gap:.8rem; max-width:36rem; margin:.4rem 0 1.6rem; }}
+.contact label {{ display:grid; gap:.3rem; color:var(--fg); font-size:.95rem; }}
+.contact input, .contact textarea {{ font:inherit; font-size:1rem; padding:.6rem .75rem; min-height:44px; border:1px solid var(--line);
+  border-radius:10px; background:var(--chip); color:var(--fg); width:100%; }}
+.contact textarea {{ resize:vertical; }}
+.contact input:focus, .contact textarea:focus {{ outline:2px solid var(--accent); outline-offset:1px; }}
+.contact button {{ justify-self:start; font:inherit; font-weight:600; min-height:44px; padding:.5rem 1.3rem; border:0; border-radius:10px;
+  background:var(--accent); color:var(--bg); cursor:pointer; }}
+.contact .note {{ margin:0; font-size:.85rem; }}
+.contact .hp {{ display:none; }}
 .src-title {{ scroll-margin-top:1rem;  margin:1.6rem 0 .6rem; font-size:1rem; color:var(--fg); }}
 .sources {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:.4rem 2rem; }}
 .src-group h3 {{ margin:.6rem 0 .3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
@@ -466,7 +476,7 @@ Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora. 
 <li><b>Zašto nema Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava, ni s javnih stranica udruga.
 Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ovdje pojavljivati automatski.</li>
 <li><b>Obavijesti:</b> dodirnite <b>Obavijesti</b> i dopustite ih u pregledniku. Na iPhoneu i iPadu obavijesti rade samo kad stranicu prvo dodate na početni zaslon (<b>Dijeli</b> → <b>Dodaj na početni zaslon</b>) i otvorite je s te ikone.</li>
-<li>Ako želite da vaš izvor dodamo ili uklonimo, <a href="{CONTACT_HREF}">javite se</a>.</li>
+<li>Ako želite da vaš izvor dodamo ili uklonimo, <a href="#kontakt">javite se</a>.</li>
 </ul>
 </details>
 </section>
@@ -482,12 +492,26 @@ Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ov
 </div>
 <footer>
 <p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
-Ako želite da vaš izvor uklonimo ili dodamo, <a href="{CONTACT_HREF}">javite se</a>.</p>
+Ako želite da vaš izvor uklonimo ili dodamo, <a href="#kontakt">javite se</a>.</p>
 <p><b>Mediji:</b> novinski portali objavljuju RSS samo za svoje najnovije članke (zadnjih nekoliko sati do dan-dva), pa se ovdje pojavljuju
 članci o sluhu objavljeni otkad ih pratimo. Takvi članci izlaze rijetko, pa ova kategorija raste polako.
 S nekih portala (Telegram, ICV, DubrovnikNet) uzimamo i rezultate njihove tražilice, pa se vide i stariji članci.</p>
 <h2 class="src-title" id="izvori">Izvori</h2>
 <div class="sources">{src_list}</div>
+<h2 class="src-title" id="kontakt">Javite se</h2>
+<p>Želite li da vaš izvor dodamo ili uklonimo, ili ste uočili grešku? Napišite nam.</p>
+<form class="contact" action="https://api.web3forms.com/submit" method="POST">
+<input type="hidden" name="access_key" value="{WEB3FORMS_KEY}">
+<input type="hidden" name="subject" value="Sluh novosti - poruka s portala">
+<input type="hidden" name="from_name" value="Sluh novosti">
+<input type="hidden" name="redirect" value="{SITE_URL}hvala.html">
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label>Ime ili udruga <input name="name" required maxlength="120" autocomplete="name"></label>
+<label>Vaš e-mail (da vam možemo odgovoriti) <input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+<label>Poruka <textarea name="message" required rows="5" maxlength="4000" placeholder="npr. adresa stranice vaše udruge"></textarea></label>
+<button type="submit">Pošalji</button>
+<p class="note">Poruku dostavlja usluga Web3Forms. Ime, e-mail i poruku koristimo samo da vam odgovorimo.</p>
+</form>
 <p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Ova stranica nema kolačića ni praćenja.
 Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez imena i e-maila); isključivanjem se briše.</p>
 </footer>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hvala - Sluh novosti</title>
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<script>
+(function () { try { var t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  var z = parseFloat(localStorage.getItem('slova')); if (z >= 80 && z <= 160) document.documentElement.style.fontSize = z + '%'; } catch (e) {} })();
+</script>
+<style>
+:root { --bg:#fbfaf7; --fg:#1d1d1f; --muted:#5b5b63; --accent:#0b5c8a; color-scheme:light; }
+:root[data-theme="dark"] { --bg:#16181b; --fg:#ececec; --muted:#a6a6ad; --accent:#7cc1ea; color-scheme:dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#16181b; --fg:#ececec; --muted:#a6a6ad; --accent:#7cc1ea; color-scheme:dark; } }
+body { margin:0; background:var(--bg); color:var(--fg); font:1.125rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width:36rem; margin:0 auto; padding:3rem 1.2rem; }
+h1 { margin:0 0 .6rem; font-size:1.8rem; }
+p { color:var(--muted); }
+a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Hvala na poruci!</h1>
+<p>Poruka je poslana. Javit ćemo vam se na e-mail koji ste upisali.</p>
+<p><a href="./">← Natrag na Sluh novosti</a></p>
+</main>
+</body>
+</html>
