@@ -213,13 +213,13 @@
     },
     {
       "id": "google-news",
-      "name": "Mediji (Google News)",
+      "name": "Google News (pretraga hrvatskih medija)",
       "category": "Mediji",
       "region": "hr",
       "site": "https://news.google.com/",
       "feed": "https://news.google.com/rss/search?q=gluhi+OR+gluhe+OR+gluhih+OR+nagluhi+OR+nagluhe+OR+nagluhih+OR+%22umjetna+pu%C5%BEnica%22+OR+%22umjetnu+pu%C5%BEnicu%22+OR+%22znakovni+jezik%22+OR+%22znakovnog+jezika%22+OR+%22slu%C5%A1ni+aparat%22+when:30d&hl=hr&gl=HR&ceid=HR:hr",
       "filter": "strict",
-      "enabled": false
+      "enabled": true
     }
   ]
 }

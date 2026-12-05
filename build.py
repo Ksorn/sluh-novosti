@@ -300,7 +300,9 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
             f'<article data-cat="{e(it["category"])}" data-region="{e(it.get("region", "hr"))}"'
             + (" hidden" if hr_default and it.get("region", "hr") != "hr" else "") + ">"
             f'<p class="meta"><span class="cat">{e(it["category"])}</span> '
-            f'<time datetime="{e(it["date"])}">{hr_date(it["date"])}</time> · {e(it["source"])}</p>'
+            f'<time datetime="{e(it["date"])}">{hr_date(it["date"])}</time> · {e(it["source"])}'
+            + (' <span class="via">· preko Google Newsa</span>' if it.get("source_id") == "google-news" else "")
+            + '</p>'
             f'<h2><a href="{e(it["link"])}" rel="noopener">{e(it["title"])}</a></h2>'
             + (f'<p>{e(it["excerpt"])}</p>' if it["excerpt"] else "")
             + "</article>"
@@ -438,10 +440,11 @@ mogu se ovdje pojavljivati automatski – javite nam se.</p>
 <p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
 Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
 <p><b>Mediji:</b> novinski portali objavljuju RSS samo za svoje najnovije članke (zadnjih nekoliko sati do dan-dva), pa se ovdje pojavljuju
-članci o sluhu objavljeni otkad ih pratimo. Takvi članci izlaze rijetko, pa ova kategorija raste polako.</p>
+članci o sluhu objavljeni otkad ih pratimo. Takvi članci izlaze rijetko, pa ova kategorija raste polako.
+Dio članaka pronalazimo pretragom Google Newsa (oznaka „preko Google Newsa”); te poveznice vode preko Googlea, koji pritom može zabilježiti klik.</p>
 <h2 class="src-title" id="izvori">Izvori</h2>
 <div class="sources">{src_list}</div>
-<p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Bez kolačića i bez praćenja.
+<p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Ova stranica nema kolačića ni praćenja.
 Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez imena i e-maila); isključivanjem se briše.</p>
 </footer>
 </div>
