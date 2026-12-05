@@ -190,6 +190,7 @@ def main() -> int:
                 "source": source_name,
                 "source_id": src["id"],
                 "category": src["category"],
+                "region": src.get("region", "hr"),
                 "first_seen": items.get(iid, {}).get("first_seen", now.isoformat()),
             }
         log(f"[{src['id']}] {len(entries)} u feedu, {new} novih")
@@ -214,6 +215,9 @@ def main() -> int:
     return 0 if any(s["ok"] for s in status) else 1
 
 
+# Redoslijed gumbâ iza "Sve" i "Hrvatska"; kategorije kojih nema ovdje idu iza, po abecedi
+CATEGORY_ORDER = ["Udruge", "Prava i institucije", "Obrazovanje", "Mediji", "Europa"]
+
 MONTHS = ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja",
           "kolovoza", "rujna", "listopada", "studenoga", "prosinca"]
 
@@ -225,12 +229,16 @@ def hr_date(iso: str) -> str:
 
 def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
     e = html.escape
-    cats = sorted({i["category"] for i in items})
-    chips = "".join(f'<button type="button" data-cat="{e(c)}">{e(c)}</button>' for c in cats)
+    present = {i["category"] for i in items}
+    cats = [c for c in CATEGORY_ORDER if c in present] + sorted(present - set(CATEGORY_ORDER))
+    chips = ""
+    if any(i.get("region", "hr") == "hr" for i in items):
+        chips += '<button type="button" data-region="hr">Hrvatska</button>'
+    chips += "".join(f'<button type="button" data-cat="{e(c)}">{e(c)}</button>' for c in cats)
     rows = []
     for it in items:
         rows.append(
-            f'<article data-cat="{e(it["category"])}">'
+            f'<article data-cat="{e(it["category"])}" data-region="{e(it.get("region", "hr"))}">'
             f'<p class="meta"><span class="cat">{e(it["category"])}</span> '
             f'<time datetime="{e(it["date"])}">{hr_date(it["date"])}</time> · {e(it["source"])}</p>'
             f'<h2><a href="{e(it["link"])}" rel="noopener">{e(it["title"])}</a></h2>'
@@ -298,8 +306,12 @@ Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
   buttons.forEach(function (b) {{
     b.addEventListener('click', function () {{
       var cat = b.getAttribute('data-cat');
+      var region = b.getAttribute('data-region');
       buttons.forEach(function (x) {{ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }});
-      articles.forEach(function (a) {{ a.hidden = !!cat && a.getAttribute('data-cat') !== cat; }});
+      articles.forEach(function (a) {{
+        a.hidden = region ? a.getAttribute('data-region') !== region
+                          : (!!cat && a.getAttribute('data-cat') !== cat);
+      }});
     }});
   }});
 }})();

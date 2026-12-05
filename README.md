@@ -30,6 +30,7 @@ U `sources.json` dodaj blok:
   "id": "kratko-ime",
   "name": "Puno ime izvora",
   "category": "Udruge",
+  "region": "hr",
   "site": "https://stranica.hr/",
   "feed": "https://stranica.hr/feed/",
   "filter": false,
@@ -40,7 +41,8 @@ U `sources.json` dodaj blok:
 - WordPress stranice gotovo uvijek imaju feed na `/feed/`.
 - `"filter": true` za izvore koji pišu i o drugim temama (npr. pravobraniteljica, mediji).
 - `"enabled": false` privremeno isključuje izvor.
-- Kategorija postaje gumb za filtriranje na stranici.
+- Kategorija postaje gumb za filtriranje na stranici (redoslijed u `CATEGORY_ORDER` u `build.py`).
+- `"region": "hr"` - vijest ulazi pod gumb **Hrvatska** (prvi iza „Sve”); `"eu"` za europske i svjetske izvore.
 
 Ključne riječi su u `keywords.json` (regularni izrazi, pokrivaju padeže: `\bnagluh` hvata nagluhi, nagluhih, nagluhoj…).
 
