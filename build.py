@@ -127,6 +127,38 @@ def parse_feed(raw: bytes) -> list[dict]:
     return out
 
 
+def discover_feeds(site: str) -> list[str]:
+    """Pronađi RSS/Atom poveznice na naslovnoj stranici (<link rel="alternate" ...>)."""
+    from urllib.parse import urljoin
+    page = fetch(site).decode("utf-8", "replace")
+    found = []
+    for tag in re.findall(r"<link\b[^>]*>", page, re.I):
+        if re.search(r"application/(rss|atom)\+xml", tag, re.I) and not re.search(r"comments", tag, re.I):
+            m = re.search(r'href=["\']([^"\']+)', tag, re.I)
+            if m:
+                found.append(urljoin(site, html.unescape(m.group(1))))
+    return found
+
+
+def read_source(src: dict) -> list[dict]:
+    """Pročitaj feed izvora; ako ne radi, potraži pravi feed na naslovnoj stranici."""
+    try:
+        return parse_feed(fetch(src["feed"]))
+    except Exception as first_error:
+        if not src.get("site"):
+            raise
+        for url in discover_feeds(src["site"]):
+            if url == src["feed"]:
+                continue
+            try:
+                entries = parse_feed(fetch(url))
+                log(f"[{src['id']}] feed nađen na stranici: {url} (upiši ga u sources.json)")
+                return entries
+            except Exception:
+                continue
+        raise first_error
+
+
 def load_json(path: Path, default):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -163,7 +195,7 @@ def main() -> int:
 
     for src in sources:
         try:
-            entries = parse_feed(fetch(src["feed"]))
+            entries = read_source(src)
         except Exception as exc:  # izvor je nedostupan - ostale vijesti ostaju
             log(f"[{src['id']}] greška: {exc}")
             status.append({"id": src["id"], "ok": False, "new": 0})
