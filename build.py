@@ -481,7 +481,7 @@ Vijesti iz {AGE_TEXT}, najnovije prve; osvježava se svaka 2 sata.</p>
 <li><b>Izvori:</b> vijesti se skupljaju automatski sa stranica udruga, institucija i medija. Od izvora koji pišu i o drugim temama uzimamo samo vijesti o sluhu.
 Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora. <a href="#izvori">Popis svih izvora&nbsp;↓</a></li>
 <li><b>Starost vijesti:</b> udruge koje rijetko objavljuju mogu imati i najnoviju vijest staru nekoliko mjeseci.</li>
-<li><b>Zašto nema Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava, ni s javnih stranica udruga.
+<li><b>Zašto nema Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava, ni s javnih stranica udruga. Ako vaša udruga objavljuje samo na Facebooku, objavite vijesti i na web stranici (može i besplatnoj, npr. WordPress.com ili Blogger) i <a href="#kontakt">javite nam adresu</a>, pa ćemo je dodati.
 Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ovdje pojavljivati automatski.</li>
 <li><b>Obavijesti:</b> dodirnite <b>Obavijesti</b> i dopustite ih u pregledniku. Na iPhoneu i iPadu obavijesti rade samo kad stranicu prvo dodate na početni zaslon (<b>Dijeli</b> → <b>Dodaj na početni zaslon</b>) i otvorite je s te ikone.</li>
 <li>Ako želite da vaš izvor dodamo ili uklonimo, <a href="#kontakt">javite se</a>.</li>
