@@ -366,6 +366,7 @@ header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
 .intro summary {{ cursor:pointer; color:var(--accent); font-weight:600; min-height:44px; display:inline-flex; align-items:center; }}
 .intro ul {{ margin:.1rem 0 .3rem; padding-left:1.2rem; }}
 .intro li {{ margin:.25rem 0; }}
+.intro a {{ color:var(--accent); font-weight:600; }}
 .ios-hint {{ margin:.8rem 0 0; padding:.7rem .9rem; border-radius:10px; background:var(--chip); font-size:.95rem; }}
 .ios-hint[hidden] {{ display:none; }}
 header p {{ margin:.3rem 0 0; color:var(--muted); }}
@@ -446,7 +447,7 @@ Vijesti iz {AGE_TEXT}, najnovije prve; osvježava se svaka 2 sata.</p>
 <summary>Kako portal radi</summary>
 <ul>
 <li><b>Izvori:</b> vijesti se skupljaju automatski sa stranica udruga, institucija i medija. Od izvora koji pišu i o drugim temama uzimamo samo vijesti o sluhu.
-Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.</li>
+Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora. <a href="#izvori">Popis svih izvora&nbsp;↓</a></li>
 <li><b>Starost vijesti:</b> udruge koje rijetko objavljuju mogu imati i najnoviju vijest staru nekoliko mjeseci.</li>
 <li><b>Zašto nema Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava, ni s javnih stranica udruga.
 Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ovdje pojavljivati automatski.</li>
