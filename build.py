@@ -388,6 +388,9 @@ html {{ scroll-behavior:smooth; }}
 Skupljaju se automatski sa stranica udruga, institucija i medija; od izvora koji pišu i o drugim temama uzimamo samo vijesti na tu temu.</p>
 <p><b>Koliko su stare vijesti:</b> prikazuju se vijesti iz {AGE_TEXT}, najnovije prve. Stranica se osvježava svaka 2 sata.
 Kod udruga koje rijetko objavljuju i najnovija vijest može biti starija od nekoliko mjeseci.</p>
+<p><b>Zašto nema objava s Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava sa svojih stranica, ni javnih stranica udruga.
+Zato ovdje nisu vijesti udruga koje objavljuju samo na Facebooku. Ako vodite udrugu, objave na vlastitoj web stranici (npr. u WordPressu)
+mogu se ovdje pojavljivati automatski – javite nam se.</p>
 </section>
 <p class="ios-hint" id="push-msg" hidden></p>
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
