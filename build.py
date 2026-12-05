@@ -466,7 +466,7 @@ Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora. 
 <li><b>Zašto nema Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava, ni s javnih stranica udruga.
 Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ovdje pojavljivati automatski.</li>
 <li><b>Obavijesti:</b> dodirnite <b>Obavijesti</b> i dopustite ih u pregledniku. Na iPhoneu i iPadu obavijesti rade samo kad stranicu prvo dodate na početni zaslon (<b>Dijeli</b> → <b>Dodaj na početni zaslon</b>) i otvorite je s te ikone.</li>
-<li>Ako želite da vaš izvor dodamo ili uklonimo, <a href="{CONTACT_HREF}">javite se</a> na {CONTACT_EMAIL}.</li>
+<li>Ako želite da vaš izvor dodamo ili uklonimo, <a href="{CONTACT_HREF}">javite se</a>.</li>
 </ul>
 </details>
 </section>
@@ -482,7 +482,7 @@ Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ov
 </div>
 <footer>
 <p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
-Ako želite da vaš izvor uklonimo ili dodamo, <a href="{CONTACT_HREF}">javite se</a> na {CONTACT_EMAIL}.</p>
+Ako želite da vaš izvor uklonimo ili dodamo, <a href="{CONTACT_HREF}">javite se</a>.</p>
 <p><b>Mediji:</b> novinski portali objavljuju RSS samo za svoje najnovije članke (zadnjih nekoliko sati do dan-dva), pa se ovdje pojavljuju
 članci o sluhu objavljeni otkad ih pratimo. Takvi članci izlaze rijetko, pa ova kategorija raste polako.
 S nekih portala (Telegram, ICV, DubrovnikNet) uzimamo i rezultate njihove tražilice, pa se vide i stariji članci.</p>
