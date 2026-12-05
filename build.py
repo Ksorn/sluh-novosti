@@ -31,7 +31,7 @@ SITE_SUBTITLE = "Vijesti za gluhe, nagluhe, osobe s umjetnom pužnicom i njihove
 SITE_URL = "https://shoxi-labs.github.io/sluh-novosti/"
 
 # Obavijesti (Web Push) - vidi push/README.md. Prazno = gumb za obavijesti se ne prikazuje.
-PUSH_WORKER_URL = ""      # npr. "https://sluh-novosti.korisnik.workers.dev"
+PUSH_WORKER_URL = "https://sluh-novosti.shoxilabs-dev.workers.dev"      # npr. "https://sluh-novosti.korisnik.workers.dev"
 NEW_ITEMS = ROOT / ".new-items.json"  # nove vijesti ovog osvježavanja, za push/send.py
 
 MAX_AGE_DAYS = 730      # starije vijesti se ne prikazuju
