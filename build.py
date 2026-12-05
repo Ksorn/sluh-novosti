@@ -35,6 +35,7 @@ WEB3FORMS_KEY = "ee25ac18-e898-4596-97db-908cd84966c2"
 
 # Obavijesti (Web Push) - vidi push/README.md. Prazno = gumb za obavijesti se ne prikazuje.
 PUSH_WORKER_URL = "https://sluh-novosti.shoxilabs-dev.workers.dev"      # npr. "https://sluh-novosti.korisnik.workers.dev"
+HEALTH = ROOT / "data" / "izvori-stanje.json"  # od kada koji izvor ne radi (za check_sources.py)
 NEW_ITEMS = ROOT / ".new-items.json"  # nove vijesti ovog osvježavanja, za push/send.py
 
 MAX_AGE_DAYS = 730      # starije vijesti se ne prikazuju
@@ -180,6 +181,23 @@ def norm_title(t: str) -> str:
     return re.sub(r"\W+", " ", t.lower()).strip()
 
 
+def write_health(status: list[dict], sources: list[dict], now: datetime) -> None:
+    """Pamti od kada koji izvor ne radi. Mijenja se samo kad se stanje promijeni, da ne nastaje commit svaka 2 sata."""
+    old = load_json(HEALTH, {})
+    names = {s["id"]: s["name"] for s in sources}
+    sites = {s["id"]: s.get("site", "") for s in sources}
+    new = {}
+    for st in status:
+        if st["ok"]:
+            continue
+        prev = old.get(st["id"], {})
+        new[st["id"]] = {"name": names[st["id"]], "site": sites[st["id"]],
+                         "fail_since": prev.get("fail_since", now.isoformat(timespec="minutes")),
+                         "error": prev.get("error", st["error"])}
+    HEALTH.parent.mkdir(exist_ok=True)
+    HEALTH.write_text(json.dumps(new, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     sources = [s for s in load_json(ROOT / "sources.json", {})["sources"] if s.get("enabled", True)]
     kw = load_json(ROOT / "keywords.json", {"include": [], "exclude": []})
@@ -203,7 +221,7 @@ def main() -> int:
             entries = read_source(src)
         except Exception as exc:  # izvor je nedostupan - ostale vijesti ostaju
             log(f"[{src['id']}] greška: {exc}")
-            status.append({"id": src["id"], "ok": False, "new": 0})
+            status.append({"id": src["id"], "ok": False, "new": 0, "error": str(exc)[:300]})
             continue
         new = 0
         for e in entries:
@@ -237,7 +255,10 @@ def main() -> int:
                 if src["id"] in known_sources and d > now - timedelta(days=3):
                     fresh.append(items[iid])
         log(f"[{src['id']}] {len(entries)} u feedu, {new} novih")
-        status.append({"id": src["id"], "ok": True, "new": new})
+        if entries:
+            status.append({"id": src["id"], "ok": True, "new": new})
+        else:  # stranica se otvara, ali u feedu nema ničega - obično je feed pokvaren ili premješten
+            status.append({"id": src["id"], "ok": False, "new": 0, "error": "feed je prazan (nema nijedne objave)"})
 
     # isti naslov s više mjesta (npr. udruga i medij) - zadrži prvi
     seen_titles, unique = set(), []
@@ -264,6 +285,7 @@ def main() -> int:
     fresh = [i for i in fresh if i["id"] in kept]
     fresh.sort(key=lambda i: i["date"], reverse=True)
     NEW_ITEMS.write_text(json.dumps(fresh, ensure_ascii=False), encoding="utf-8")
+    write_health(status, sources, now)
     log(f"Ukupno vijesti: {len(unique)}, novih za obavijest: {len(fresh)}")
     return 0 if any(s["ok"] for s in status) else 1
 
@@ -445,6 +467,16 @@ html {{ scroll-behavior:smooth; }}
 .src-group h3 {{ margin:.6rem 0 .3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
 .src-group ul {{ margin:0; padding-left:1.1rem; }}
 .src-group li {{ margin:.15rem 0; }}
+.search {{ display:flex; align-items:center; gap:.5rem; max-width:40rem; margin:1.2rem 0 0; padding:0 .4rem 0 .8rem;
+  border:1px solid var(--line); border-radius:10px; background:var(--chip); }}
+.search:focus-within {{ outline:2px solid var(--accent); outline-offset:1px; }}
+.search svg {{ width:20px; height:20px; flex:none; color:var(--muted); }}
+.search input {{ flex:1; min-width:0; font:inherit; font-size:1rem; min-height:44px; padding:.5rem 0; border:0; background:transparent; color:var(--fg); outline:none; }}
+.search input::-webkit-search-cancel-button {{ display:none; }}
+.search button {{ font:inherit; font-size:1.3rem; line-height:1; min-width:44px; min-height:44px; border:0; background:transparent; color:var(--muted); cursor:pointer; }}
+.search button[hidden] {{ display:none; }}
+.found {{ margin:.5rem 0 0; color:var(--muted); font-size:.95rem; }}
+.found[hidden] {{ display:none; }}
 .empty {{ color:var(--muted); padding:2rem 0; grid-column:1 / -1; }}
 .empty[hidden] {{ display:none; }}
 </style>
@@ -490,6 +522,12 @@ Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ov
 </section>
 <p class="ios-hint" id="push-msg" hidden></p>
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
+<div class="search" role="search">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+<input type="search" id="q" placeholder="Traži vijesti, npr. znakovni jezik" aria-label="Traži vijesti" autocomplete="off" enterkeyhint="search">
+<button type="button" id="q-clear" aria-label="Obriši traženje" hidden>×</button>
+</div>
+<p class="found" id="found" role="status" aria-live="polite" hidden></p>
 <div class="layout">
 <aside><h2>Kategorije</h2><nav aria-label="Kategorije">{chips}</nav>
 <a class="to-sources" href="#izvori">Izvori <span aria-hidden="true">↓</span></a>
@@ -628,23 +666,37 @@ Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez ime
     }});
   }}
 
-  /* Filter */
+  /* Filter i traženje */
   var buttons = document.querySelectorAll('nav button');
   var articles = document.querySelectorAll('article');
-  buttons.forEach(function (b) {{
-    b.addEventListener('click', function () {{
-      var cat = b.getAttribute('data-cat');
-      var region = b.getAttribute('data-region');
-      buttons.forEach(function (x) {{ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }});
-      var shown = 0;
-      articles.forEach(function (a) {{
-        a.hidden = region ? a.getAttribute('data-region') !== region
-                          : (!!cat && a.getAttribute('data-cat') !== cat);
-        if (!a.hidden) shown++;
-      }});
-      document.getElementById('empty').hidden = shown > 0;
+  var q = document.getElementById('q'), qClear = document.getElementById('q-clear'), found = document.getElementById('found');
+  var emptyEl = document.getElementById('empty'), emptyText = emptyEl.textContent;
+  /* mala slova i bez kvačica (č→c, đ→d...), da "cesto" nađe i "često" */
+  var fold = function (t) {{ return t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/g, 'd'); }};
+  var texts = Array.prototype.map.call(articles, function (a) {{ return fold(a.textContent); }});
+  var active = document.querySelector('nav button[aria-pressed="true"]') || buttons[0];
+  var apply = function () {{
+    var words = fold(q.value).split(/\\s+/).filter(Boolean), shown = 0;
+    var cat = active.getAttribute('data-cat'), region = active.getAttribute('data-region');
+    buttons.forEach(function (x) {{ x.setAttribute('aria-pressed', !words.length && x === active ? 'true' : 'false'); }});
+    articles.forEach(function (a, i) {{
+      a.hidden = words.length
+        ? !words.every(function (w) {{ return texts[i].indexOf(w) !== -1; }})   /* traži u svim kategorijama */
+        : (region ? a.getAttribute('data-region') !== region : (!!cat && a.getAttribute('data-cat') !== cat));
+      if (!a.hidden) shown++;
     }});
+    qClear.hidden = !q.value;
+    found.hidden = !words.length;
+    found.textContent = words.length ? (shown ? 'Pronađeno: ' + shown + ' (u svim kategorijama)' : '') : '';
+    emptyEl.textContent = words.length ? 'Nema vijesti za "' + q.value.trim() + '".' : emptyText;
+    emptyEl.hidden = shown > 0;
+  }};
+  buttons.forEach(function (b) {{
+    b.addEventListener('click', function () {{ active = b; q.value = ''; apply(); }});
   }});
+  q.addEventListener('input', apply);
+  q.addEventListener('keydown', function (ev) {{ if (ev.key === 'Escape') {{ q.value = ''; apply(); }} }});
+  qClear.addEventListener('click', function () {{ q.value = ''; apply(); q.focus(); }});
 }})();
 </script>
 </body>

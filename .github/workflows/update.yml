@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  issues: write      # zapis "Izvor ne radi" (check_sources.py)
 
 concurrency:
   group: update-news
@@ -43,6 +44,11 @@ jobs:
           git commit -m "Osvježene vijesti"
           git pull --rebase --autostash origin main
           git push
+
+      - name: Provjeri izvore koji ne rade
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python check_sources.py || echo "Provjera izvora nije uspjela - vijesti su svejedno osvježene."
 
       - name: Pošalji obavijesti
         env:
