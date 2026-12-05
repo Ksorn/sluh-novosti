@@ -437,6 +437,8 @@ mogu se ovdje pojavljivati automatski – javite nam se.</p>
 <footer>
 <p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
 Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
+<p><b>Mediji:</b> novinski portali objavljuju RSS samo za svoje najnovije članke (zadnjih nekoliko sati do dan-dva), pa se ovdje pojavljuju
+članci o sluhu objavljeni otkad ih pratimo. Takvi članci izlaze rijetko, pa ova kategorija raste polako.</p>
 <h2 class="src-title" id="izvori">Izvori</h2>
 <div class="sources">{src_list}</div>
 <p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Bez kolačića i bez praćenja.

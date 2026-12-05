@@ -89,7 +89,7 @@
       "site": "https://www.hpo.hr/",
       "feed": "https://www.hpo.hr/feed/",
       "filter": true,
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "index",
@@ -199,7 +199,7 @@
       "site": "https://www.edso.eu/",
       "feed": "https://www.edso.eu/feed/",
       "filter": false,
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "deaflympics",
@@ -209,7 +209,7 @@
       "site": "https://deaflympics.com/",
       "feed": "https://deaflympics.com/feed/",
       "filter": false,
-      "enabled": true
+      "enabled": false
     },
     {
       "id": "google-news",
