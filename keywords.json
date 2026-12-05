@@ -30,7 +30,9 @@
     "ostal\\w* gluh",
     "oglu(h|š)\\w* (na|za)",
     "sluha za",
-    "sluh za"
+    "sluh za",
+    "nijem\\w* ni gluh",
+    "ni gluh"
   ],
   "strict": [
     "\\bgluh",

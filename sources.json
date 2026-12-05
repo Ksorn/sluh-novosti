@@ -182,6 +182,36 @@
       "enabled": true
     },
     {
+      "id": "telegram-pretraga",
+      "name": "Telegram.hr (pretraga)",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://www.telegram.hr/",
+      "feed": "https://www.telegram.hr/feed/?s=gluh",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
+      "id": "icv-pretraga",
+      "name": "ICV - Informativni centar Virovitica (pretraga)",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://www.icv.hr/",
+      "feed": "https://www.icv.hr/?s=gluh&feed=rss2",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
+      "id": "dubrovniknet-pretraga",
+      "name": "DubrovnikNet (pretraga)",
+      "category": "Mediji",
+      "region": "hr",
+      "site": "https://www.dubrovniknet.hr/",
+      "feed": "https://www.dubrovniknet.hr/?s=gluh&feed=rss2",
+      "filter": "strict",
+      "enabled": true
+    },
+    {
       "id": "efhoh",
       "name": "EFHOH - Europska federacija nagluhih (engleski)",
       "category": "Europa",

@@ -350,6 +350,10 @@ header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
 #install {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
 .intro {{ margin:1rem 0 0; padding:.9rem 1.1rem; border-left:4px solid var(--accent); background:var(--chip); border-radius:0 10px 10px 0; font-size:.95rem; max-width:62rem; }}
 .intro p {{ margin:.25rem 0; }}
+.intro details {{ margin-top:.3rem; }}
+.intro summary {{ cursor:pointer; color:var(--accent); font-weight:600; min-height:44px; display:inline-flex; align-items:center; }}
+.intro ul {{ margin:.1rem 0 .3rem; padding-left:1.2rem; }}
+.intro li {{ margin:.25rem 0; }}
 .ios-hint {{ margin:.8rem 0 0; padding:.7rem .9rem; border-radius:10px; background:var(--chip); font-size:.95rem; }}
 .ios-hint[hidden] {{ display:none; }}
 header p {{ margin:.3rem 0 0; color:var(--muted); }}
@@ -415,15 +419,19 @@ html {{ scroll-behavior:smooth; }}
 </div>
 </header>
 <section class="intro" aria-label="O portalu">
-<p><b>Ovdje su samo vijesti o sluhu</b> - o gluhima, nagluhima, gluhoslijepima, osobama s umjetnom pužnicom ili slušnim aparatom i o znakovnom jeziku.
-Skupljaju se automatski sa stranica udruga, institucija i medija; od izvora koji pišu i o drugim temama uzimamo samo vijesti na tu temu.</p>
-<p><b>Koliko su stare vijesti:</b> prikazuju se vijesti iz {AGE_TEXT}, najnovije prve. Stranica se osvježava svaka 2 sata.
-Kod udruga koje rijetko objavljuju i najnovija vijest može biti starija od nekoliko mjeseci.</p>
-<p><b>Zašto nema objava s Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava sa svojih stranica, ni javnih stranica udruga.
-Zato ovdje nisu vijesti udruga koje objavljuju samo na Facebooku. Ako vodite udrugu, objave na vlastitoj web stranici (npr. u WordPressu)
-mogu se ovdje pojavljivati automatski - javite nam se.</p>
-<p><b>Izvori:</b> vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
-Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
+<p><b>Samo vijesti o sluhu</b> - o gluhima, nagluhima, gluhoslijepima, osobama s umjetnom pužnicom ili slušnim aparatom i o znakovnom jeziku.
+Vijesti iz {AGE_TEXT}, najnovije prve; osvježava se svaka 2 sata.</p>
+<details>
+<summary>Kako portal radi</summary>
+<ul>
+<li><b>Izvori:</b> vijesti se skupljaju automatski sa stranica udruga, institucija i medija. Od izvora koji pišu i o drugim temama uzimamo samo vijesti o sluhu.
+Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.</li>
+<li><b>Starost vijesti:</b> udruge koje rijetko objavljuju mogu imati i najnoviju vijest staru nekoliko mjeseci.</li>
+<li><b>Zašto nema Facebooka:</b> Facebook ne dopušta automatsko preuzimanje objava, ni s javnih stranica udruga.
+Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ovdje pojavljivati automatski.</li>
+<li>Ako želite da vaš izvor dodamo ili uklonimo, javite se.</li>
+</ul>
+</details>
 </section>
 <p class="ios-hint" id="push-msg" hidden></p>
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
@@ -439,7 +447,8 @@ Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
 <p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
 Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
 <p><b>Mediji:</b> novinski portali objavljuju RSS samo za svoje najnovije članke (zadnjih nekoliko sati do dan-dva), pa se ovdje pojavljuju
-članci o sluhu objavljeni otkad ih pratimo. Takvi članci izlaze rijetko, pa ova kategorija raste polako.</p>
+članci o sluhu objavljeni otkad ih pratimo. Takvi članci izlaze rijetko, pa ova kategorija raste polako.
+S nekih portala (Telegram, ICV, DubrovnikNet) uzimamo i rezultate njihove tražilice, pa se vide i stariji članci.</p>
 <h2 class="src-title" id="izvori">Izvori</h2>
 <div class="sources">{src_list}</div>
 <p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Ova stranica nema kolačića ni praćenja.
