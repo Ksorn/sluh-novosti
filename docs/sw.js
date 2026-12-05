@@ -42,6 +42,7 @@ self.addEventListener('push', (e) => {
         lang: 'hr',
         tag: 'sluh-novosti',
         renotify: true,
+        vibrate: [300, 150, 300, 150, 300], // gluhi ne čuju zvuk obavijesti - jasna vibracija
         data: { url: m.url || './' },
       }))
   );
