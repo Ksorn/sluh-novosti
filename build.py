@@ -370,7 +370,7 @@ header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
 .tools button[hidden] {{ display:none; }}
 #push[aria-pressed="true"] {{ border-color:var(--accent); color:var(--accent); font-weight:600; }}
 #install {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
-.intro {{ margin:1rem 0 0; padding:.9rem 1.1rem; border-left:4px solid var(--accent); background:var(--chip); border-radius:0 10px 10px 0; font-size:.95rem; max-width:62rem; }}
+.intro {{ margin:1rem 0 0; padding:.9rem 1.1rem; border-left:4px solid var(--accent); background:var(--chip); border-radius:0 10px 10px 0; font-size:.95rem; }}
 .intro p {{ margin:.25rem 0; }}
 .intro details {{ margin-top:.3rem; }}
 .intro summary {{ cursor:pointer; color:var(--accent); font-weight:600; min-height:44px; display:inline-flex; align-items:center; }}
