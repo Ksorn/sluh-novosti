@@ -239,6 +239,9 @@ def main() -> int:
 # Redoslijed gumbâ iza "Sve" i "Hrvatska"; kategorije kojih nema ovdje idu iza, po abecedi
 CATEGORY_ORDER = ["Udruge", "Prava i institucije", "Obrazovanje", "Kultura", "Sport", "Mediji", "Europa"]
 
+AGE_TEXT = {1: "posljednjih godinu dana", 2: "posljednje dvije godine", 3: "posljednje tri godine"}.get(
+    MAX_AGE_DAYS // 365, f"posljednjih {MAX_AGE_DAYS} dana")
+
 MONTHS = ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja",
           "kolovoza", "rujna", "listopada", "studenoga", "prosinca"]
 
@@ -315,6 +318,8 @@ header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
 .tools button[hidden] {{ display:none; }}
 #push[aria-pressed="true"] {{ border-color:var(--accent); color:var(--accent); font-weight:600; }}
 #install {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
+.intro {{ margin:1rem 0 0; padding:.9rem 1.1rem; border-left:4px solid var(--accent); background:var(--chip); border-radius:0 10px 10px 0; font-size:.95rem; max-width:62rem; }}
+.intro p {{ margin:.25rem 0; }}
 .ios-hint {{ margin:.8rem 0 0; padding:.7rem .9rem; border-radius:10px; background:var(--chip); font-size:.95rem; }}
 .ios-hint[hidden] {{ display:none; }}
 header p {{ margin:.3rem 0 0; color:var(--muted); }}
@@ -372,6 +377,12 @@ footer a {{ color:var(--accent); }}
 <span id="theme-label">Tamno</span></button>
 </div>
 </header>
+<section class="intro" aria-label="O portalu">
+<p><b>Ovdje su samo vijesti o sluhu</b> – o gluhima, nagluhima, gluhoslijepima, osobama s umjetnom pužnicom ili slušnim aparatom i o znakovnom jeziku.
+Skupljaju se automatski sa stranica udruga, institucija i medija; od izvora koji pišu i o drugim temama uzimamo samo vijesti na tu temu.</p>
+<p><b>Koliko su stare vijesti:</b> prikazuju se vijesti iz {AGE_TEXT}, najnovije prve. Stranica se osvježava svaka 2 sata.
+Kod udruga koje rijetko objavljuju i najnovija vijest može biti starija od nekoliko mjeseci.</p>
+</section>
 <p class="ios-hint" id="push-msg" hidden></p>
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
 <div class="layout">
