@@ -436,8 +436,8 @@ Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
 <div class="layout">
 <aside><h2>Kategorije</h2><nav aria-label="Kategorije">{chips}</nav>
-<a class="to-sources" href="karta.html">Karta udruga <span aria-hidden="true">→</span></a>
-<a class="to-sources" href="#izvori">Izvori <span aria-hidden="true">↓</span></a></aside>
+<a class="to-sources" href="#izvori">Izvori <span aria-hidden="true">↓</span></a>
+<a class="to-sources" href="karta.html">Karta udruga HSGN-a <span aria-hidden="true">→</span></a></aside>
 <main>
 {"".join(rows).replace(chr(8211), "-")}<p class="empty" id="empty"{"" if not rows else " hidden"}>U ovoj kategoriji još nema vijesti.</p>
 </main>
