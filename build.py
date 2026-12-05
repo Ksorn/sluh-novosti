@@ -214,12 +214,6 @@ def main() -> int:
                 continue
             title = e["title"]
             source_name = src["name"]
-            if src["id"] == "google-news":
-                # Google News: naslov je "Naslov - Portal"; izvadak je samo ponovljen naslov
-                if e["origin"]:
-                    source_name = e["origin"]
-                    title = re.sub(rf"\s+-\s+{re.escape(e['origin'])}\s*$", "", title)
-                summary = ""
             iid = item_id(e["link"], title)
             is_new = iid not in items
             items[iid] = {
@@ -304,7 +298,6 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
             + (" hidden" if hr_default and it.get("region", "hr") != "hr" else "") + ">"
             f'<p class="meta"><span class="cat">{e(it["category"])}</span> '
             f'<time datetime="{e(it["date"])}">{hr_date(it["date"])}</time> · {e(it["source"])}'
-            + (' <span class="via">· preko Google Newsa</span>' if it.get("source_id") == "google-news" else "")
             + '</p>'
             f'<h2><a href="{e(it["link"])}" rel="noopener">{e(it["title"])}</a></h2>'
             + (f'<p>{e(it["excerpt"])}</p>' if it["excerpt"] else "")
@@ -446,8 +439,7 @@ Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
 <p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
 Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
 <p><b>Mediji:</b> novinski portali objavljuju RSS samo za svoje najnovije članke (zadnjih nekoliko sati do dan-dva), pa se ovdje pojavljuju
-članci o sluhu objavljeni otkad ih pratimo. Takvi članci izlaze rijetko, pa ova kategorija raste polako.
-Dio članaka pronalazimo pretragom Google Newsa (oznaka „preko Google Newsa”); te poveznice vode preko Googlea, koji pritom može zabilježiti klik.</p>
+članci o sluhu objavljeni otkad ih pratimo. Takvi članci izlaze rijetko, pa ova kategorija raste polako.</p>
 <h2 class="src-title" id="izvori">Izvori</h2>
 <div class="sources">{src_list}</div>
 <p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Ova stranica nema kolačića ni praćenja.
