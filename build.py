@@ -341,6 +341,8 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
 <script>
 /* Tema prije crtanja stranice (bez bljeska). Izbor se pamti samo u pregledniku (localStorage), ne šalje se nikamo. */
 (function () {{ try {{ var t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); }} catch (e) {{}} }})();
+/* Veličina slova (isto se pamti samo u pregledniku) */
+(function () {{ try {{ var z = parseFloat(localStorage.getItem('slova')); if (z >= 80 && z <= 160) document.documentElement.style.fontSize = z + '%'; }} catch (e) {{}} }})();
 </script>
 <style>
 :root {{ --bg:#fbfaf7; --fg:#1d1d1f; --muted:#5b5b63; --line:#e3e0d8; --accent:#0b5c8a; --chip:#eef3f6; color-scheme:light; }}
@@ -349,7 +351,7 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
   :root:not([data-theme="light"]) {{ --bg:#16181b; --fg:#ececec; --muted:#a6a6ad; --line:#2c2f34; --accent:#7cc1ea; --chip:#22282e; color-scheme:dark; }}
 }}
 * {{ box-sizing:border-box; }}
-body {{ margin:0; background:var(--bg); color:var(--fg); font:18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }}
+body {{ margin:0; background:var(--bg); color:var(--fg); font:1.125rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }}
 .wrap {{ max-width:80rem; margin:0 auto; padding:1.5rem 1.1rem 3rem; }}
 header {{ display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:.8rem 1.5rem; }}
 header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
@@ -357,6 +359,11 @@ header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
 .tools button {{ font:inherit; font-size:.92rem; min-height:44px; padding:.4rem .85rem; border:1px solid var(--line);
   border-radius:10px; background:var(--chip); color:var(--fg); cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; }}
 .tools button svg {{ width:20px; height:20px; }}
+.size {{ display:inline-flex; }}
+.size button {{ min-width:48px; justify-content:center; font-weight:700; }}
+.size button:first-child {{ border-radius:10px 0 0 10px; }}
+.size button:last-child {{ border-radius:0 10px 10px 0; border-left:0; }}
+.size button:disabled {{ opacity:.4; cursor:default; }}
 .tools button[hidden] {{ display:none; }}
 #push[aria-pressed="true"] {{ border-color:var(--accent); color:var(--accent); font-weight:600; }}
 #install {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
@@ -370,14 +377,14 @@ header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
 .ios-hint {{ margin:.8rem 0 0; padding:.7rem .9rem; border-radius:10px; background:var(--chip); font-size:.95rem; }}
 .ios-hint[hidden] {{ display:none; }}
 header p {{ margin:.3rem 0 0; color:var(--muted); }}
-.layout {{ display:grid; grid-template-columns:1fr; gap:0 3rem; margin-top:1.4rem; }}
+.layout {{ display:grid; grid-template-columns:minmax(0, 1fr); gap:0 3rem; margin-top:1.4rem; }}
+aside {{ min-width:0; }}
 aside h2 {{ display:none; margin:0 0 .6rem; font-size:.85rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
-nav {{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.45rem; margin:0 0 .6rem; }}
-@media (max-width: 359px) {{ nav {{ grid-template-columns:repeat(3, 1fr); }} }}
+nav {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(5.2rem, 1fr)); gap:.45rem; margin:0 0 .6rem; }}
 nav .n {{ font-size:.8em; opacity:.7; margin-left:.15rem; }}
 nav .ic {{ font-size:1.5rem; line-height:1; }}
 @media (min-width: 1000px) {{
-  .layout {{ grid-template-columns:14rem 1fr; }}
+  .layout {{ grid-template-columns:14rem minmax(0, 1fr); }}
   aside {{ position:sticky; top:1rem; align-self:start; padding-top:1.1rem; }}
   aside h2 {{ display:block; }}
   nav {{ display:flex; flex-direction:column; flex-wrap:nowrap; gap:.3rem; }}
@@ -394,9 +401,9 @@ nav button {{ font:inherit; font-size:.8rem; line-height:1.2; padding:.55rem .2r
   nav button[data-cat=""] {{ margin-bottom:.5rem; }}
 }}
 nav button[aria-pressed="true"] {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
-main {{ display:grid; grid-template-columns:1fr; column-gap:2.5rem; }}
-@media (min-width: 900px) {{ main {{ grid-template-columns:1fr 1fr; }} }}
-article {{ padding:1.1rem 0; border-bottom:1px solid var(--line); }}
+main {{ display:grid; grid-template-columns:minmax(0, 1fr); column-gap:2.5rem; }}
+@media (min-width: 900px) {{ main {{ grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); }} }}
+article {{ padding:1.1rem 0; border-bottom:1px solid var(--line); overflow-wrap:break-word; }}
 article[hidden] {{ display:none; }}
 article h2 {{ margin:.2rem 0 .3rem; font-size:1.2rem; line-height:1.35; }}
 article a {{ color:var(--accent); text-decoration:none; }}
@@ -434,6 +441,10 @@ html {{ scroll-behavior:smooth; }}
 <button type="button" id="push" hidden aria-pressed="false">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
 <span id="push-label">Obavijesti</span></button>
+<span class="size" role="group" aria-label="Veličina slova">
+<button type="button" id="font-down" aria-label="Manja slova" title="Manja slova">A−</button>
+<button type="button" id="font-up" aria-label="Veća slova" title="Veća slova"><span style="font-size:1.25em">A+</span></button>
+</span>
 <button type="button" id="theme" aria-label="Promijeni temu">
 <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
 <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -500,6 +511,23 @@ Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez ime
     showTheme();
   }});
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showTheme);
+
+  /* Veličina slova: 87,5 % do 150 % */
+  var SIZES = [87.5, 100, 112.5, 125, 137.5, 150];
+  var fDown = document.getElementById('font-down'), fUp = document.getElementById('font-up');
+  var cur = function () {{ var z = parseFloat(root.style.fontSize); return isNaN(z) ? 100 : z; }};
+  var showSize = function () {{ fDown.disabled = cur() <= SIZES[0]; fUp.disabled = cur() >= SIZES[SIZES.length - 1]; }};
+  var setSize = function (dir) {{
+    var z = cur(), i = 0;
+    for (var k = 1; k < SIZES.length; k++) if (Math.abs(SIZES[k] - z) < Math.abs(SIZES[i] - z)) i = k;
+    var n = SIZES[Math.max(0, Math.min(SIZES.length - 1, i + dir))];
+    root.style.fontSize = n === 100 ? '' : n + '%';
+    try {{ if (n === 100) localStorage.removeItem('slova'); else localStorage.setItem('slova', String(n)); }} catch (e) {{}}
+    showSize();
+  }};
+  fDown.addEventListener('click', function () {{ setSize(-1); }});
+  fUp.addEventListener('click', function () {{ setSize(1); }});
+  showSize();
   showTheme();
 
   /* Instalacija (PWA) */
