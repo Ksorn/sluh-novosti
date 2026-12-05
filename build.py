@@ -253,7 +253,7 @@ def hr_date(iso: str) -> str:
 
 def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
     e = html.escape
-    present = {i["category"] for i in items}
+    present = {i["category"] for i in items} | {s["category"] for s in sources}
     cats = [c for c in CATEGORY_ORDER if c in present] + sorted(present - set(CATEGORY_ORDER))
     def chip(attr: str, label: str, count: int) -> str:
         return f'<button type="button" {attr}>{e(label)} <span class="n">{count}</span></button>'
@@ -362,6 +362,7 @@ html {{ scroll-behavior:smooth; }}
 .src-group ul {{ margin:0; padding-left:1.1rem; }}
 .src-group li {{ margin:.15rem 0; }}
 .empty {{ color:var(--muted); padding:2rem 0; grid-column:1 / -1; }}
+.empty[hidden] {{ display:none; }}
 </style>
 </head>
 <body>
@@ -398,7 +399,7 @@ mogu se ovdje pojavljivati automatski – javite nam se.</p>
 <aside><h2>Kategorije</h2><nav aria-label="Kategorije">{chips}</nav>
 <a class="to-sources" href="#izvori">Izvori <span aria-hidden="true">↓</span></a></aside>
 <main>
-{"".join(rows) if rows else '<p class="empty">Još nema vijesti.</p>'}
+{"".join(rows)}<p class="empty" id="empty"{"" if not rows else " hidden"}>U ovoj kategoriji još nema vijesti.</p>
 </main>
 </div>
 <footer>
@@ -503,10 +504,13 @@ Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez ime
       var cat = b.getAttribute('data-cat');
       var region = b.getAttribute('data-region');
       buttons.forEach(function (x) {{ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }});
+      var shown = 0;
       articles.forEach(function (a) {{
         a.hidden = region ? a.getAttribute('data-region') !== region
                           : (!!cat && a.getAttribute('data-cat') !== cat);
+        if (!a.hidden) shown++;
       }});
+      document.getElementById('empty').hidden = shown > 0;
     }});
   }});
 }})();
