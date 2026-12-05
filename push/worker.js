@@ -5,13 +5,13 @@
 //
 // Postavke u Cloudflareu (Worker → Settings → Bindings / Variables and Secrets):
 //   KV namespace binding:  SUBS            (spremište)
-//   Variable:              ALLOWED_ORIGIN = https://ksorn.github.io
+//   Variable:              ALLOWED_ORIGIN = https://shoxi-labs.github.io
 //   Secret:                ADMIN_TOKEN     (lozinka po izboru; ista kao GitHub secret PUSH_ADMIN_TOKEN)
 //
 // Javno:      GET /key   POST /subscribe {endpoint}   POST /unsubscribe {endpoint}   GET /latest
 // S lozinkom: POST /notify {title, body, url, offset}  - šalje do 45 obavijesti po pozivu, vraća next_offset
 
-const SITE = "https://ksorn.github.io/sluh-novosti/";
+const SITE = "https://shoxi-labs.github.io/sluh-novosti/";
 const BATCH = 45; // besplatni Workers: najviše 50 vanjskih poziva po zahtjevu
 
 const PUSH_HOSTS = [

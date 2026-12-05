@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NEW_ITEMS = ROOT / ".new-items.json"
-SITE_URL = "https://ksorn.github.io/sluh-novosti/"
+SITE_URL = "https://shoxi-labs.github.io/sluh-novosti/"
 
 
 def message(items: list[dict]) -> dict:

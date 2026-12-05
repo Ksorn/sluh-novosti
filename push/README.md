@@ -24,7 +24,7 @@ Kad GitHub Actions skupi nove vijesti, mobitel ili računalo pokaže obavijest, 
 4. **Edit code**: obriši sve, zalijepi cijeli `push/worker.js` → **Deploy**
 5. U Workeru **Settings → Bindings → Add → KV namespace**: *Variable name* `SUBS`, odaberi `sluh-novosti` → Save
 6. **Settings → Variables and Secrets → Add**:
-   - Type *Text*, name `ALLOWED_ORIGIN`, value `https://ksorn.github.io`
+   - Type *Text*, name `ALLOWED_ORIGIN`, value `https://shoxi-labs.github.io`
    - Type *Secret*, name `ADMIN_TOKEN`, value: **lozinka po izboru** (dugačka, npr. 30+ znakova; zapamti je za korak 2)
 7. Prepiši adresu Workera (npr. `https://sluh-novosti.<nesto>.workers.dev`)
 
