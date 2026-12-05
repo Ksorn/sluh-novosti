@@ -1,0 +1,29 @@
+{
+  "_napomena": "Regularni izrazi (bez obzira na velika i mala slova). Vijest prolazi ako naslov ili tekst sadrži barem jedan izraz iz 'include', a nijedan iz 'exclude'. \\b = početak riječi.",
+  "include": [
+    "\\bgluh",
+    "\\bnagluh",
+    "gluhoslijep",
+    "oštećenj\\w* sluh",
+    "oštećen\\w* sluh",
+    "gubit\\w* sluh",
+    "\\bsluh\\w*",
+    "slušn\\w* (aparat|pomagal)",
+    "pužnic",
+    "kohlear",
+    "\\bimplant\\w* (za )?sluh",
+    "znakovn\\w* jezi",
+    "\\bHZJ\\b",
+    "prevoditelj\\w* znakovn",
+    "tinitus",
+    "\\bdeaf",
+    "hard of hearing",
+    "hearing",
+    "cochlear",
+    "sign language"
+  ],
+  "exclude": [
+    "sluh za (glazbu|muziku)",
+    "glazbeni sluh"
+  ]
+}

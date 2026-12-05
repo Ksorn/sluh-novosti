@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""Sluh novosti: skuplja vijesti iz RSS/Atom izvora i slaže statičnu stranicu.
+
+Pokretanje:  python3 build.py
+Ulaz:   sources.json, keywords.json, data/items.json (dosad skupljene vijesti)
+Izlaz:  data/items.json, docs/index.html, docs/feed.xml
+
+Bez vanjskih knjižnica (samo standardni Python 3.9+).
+"""
+from __future__ import annotations
+
+import email.utils
+import hashlib
+import html
+import json
+import re
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data" / "items.json"
+DOCS = ROOT / "docs"
+
+SITE_TITLE = "Sluh novosti"
+SITE_SUBTITLE = "Vijesti za gluhe, nagluhe, osobe s umjetnom pužnicom i njihove obitelji"
+SITE_URL = ""  # npr. "https://korisnik.github.io/sluh-novosti/" - za feed.xml
+
+MAX_AGE_DAYS = 730      # starije vijesti se ne prikazuju
+MAX_ITEMS = 400         # koliko vijesti se najviše čuva
+EXCERPT_CHARS = 240     # duljina izvatka (kratko - samo sažetak, cijeli tekst je na izvoru)
+TIMEOUT = 25
+USER_AGENT = "SluhNovosti/1.0 (+RSS agregator, nekomercijalni)"
+
+# Naslovi koji nisu vijesti (npr. pokvarene ili ubačene stranice)
+JUNK_TITLE = re.compile(r"compress\.zlib|\.css\b|\.php\b|^\s*$", re.I)
+
+NS = {
+    "atom": "http://www.w3.org/2005/Atom",
+    "content": "http://purl.org/rss/1.0/modules/content/",
+    "dc": "http://purl.org/dc/elements/1.1/",
+}
+
+
+def log(msg: str) -> None:
+    print(msg, file=sys.stderr)
+
+
+def fetch(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT,
+                                               "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return r.read()
+
+
+def strip_html(text: str) -> str:
+    text = re.sub(r"(?is)<(script|style).*?</\1>", " ", text or "")
+    text = re.sub(r"(?s)<[^>]+>", " ", text)
+    text = html.unescape(text)
+    text = re.sub(r"\[&?#?\w*;?\]|\[…\]|\[\.\.\.\]", " ", text)  # WordPress "[…]"
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def excerpt(text: str, limit: int = EXCERPT_CHARS) -> str:
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0].rstrip(",;:-–")
+    return cut + " …"
+
+
+def parse_date(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    value = value.strip()
+    try:
+        d = email.utils.parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        d = None
+    if d is None:
+        try:
+            d = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(timezone.utc)
+
+
+def text_of(el, path: str) -> str:
+    found = el.find(path, NS)
+    return (found.text or "").strip() if found is not None and found.text else ""
+
+
+def parse_feed(raw: bytes) -> list[dict]:
+    root = ET.fromstring(raw)
+    out = []
+    if root.tag.endswith("rss") or root.find("channel") is not None:
+        for it in root.iter("item"):
+            source_name = text_of(it, "source")
+            out.append({
+                "title": strip_html(text_of(it, "title")),
+                "link": text_of(it, "link"),
+                "date": text_of(it, "pubDate") or text_of(it, "dc:date"),
+                "summary": text_of(it, "description") or text_of(it, "content:encoded"),
+                "origin": source_name,
+            })
+    else:  # Atom
+        for e in root.iter(f"{{{NS['atom']}}}entry"):
+            link = ""
+            for l in e.findall("atom:link", NS):
+                if l.get("rel", "alternate") == "alternate":
+                    link = l.get("href", "")
+                    break
+            out.append({
+                "title": strip_html(text_of(e, "atom:title")),
+                "link": link,
+                "date": text_of(e, "atom:published") or text_of(e, "atom:updated"),
+                "summary": text_of(e, "atom:summary") or text_of(e, "atom:content"),
+                "origin": "",
+            })
+    return out
+
+
+def load_json(path: Path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return default
+
+
+def item_id(link: str, title: str) -> str:
+    key = re.sub(r"[?#].*$", "", link.strip().lower()) or title.lower()
+    return hashlib.sha1(key.encode("utf-8")).hexdigest()[:16]
+
+
+def norm_title(t: str) -> str:
+    return re.sub(r"\W+", " ", t.lower()).strip()
+
+
+def main() -> int:
+    sources = [s for s in load_json(ROOT / "sources.json", {})["sources"] if s.get("enabled", True)]
+    kw = load_json(ROOT / "keywords.json", {"include": [], "exclude": []})
+    include = [re.compile(p, re.I) for p in kw["include"]]
+    exclude = [re.compile(p, re.I) for p in kw.get("exclude", [])]
+
+    def relevant(text: str) -> bool:
+        return any(p.search(text) for p in include) and not any(p.search(text) for p in exclude)
+
+    items: dict[str, dict] = {i["id"]: i for i in load_json(DATA, [])}
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=MAX_AGE_DAYS)
+    status = []
+
+    for src in sources:
+        try:
+            entries = parse_feed(fetch(src["feed"]))
+        except Exception as exc:  # izvor je nedostupan - ostale vijesti ostaju
+            log(f"[{src['id']}] greška: {exc}")
+            status.append({"id": src["id"], "ok": False, "new": 0})
+            continue
+        new = 0
+        for e in entries:
+            if not e["title"] or not e["link"] or JUNK_TITLE.search(e["title"]):
+                continue
+            summary = strip_html(e["summary"])
+            if src.get("filter") and not relevant(f"{e['title']} {summary}"):
+                continue
+            d = parse_date(e["date"]) or now
+            if d < cutoff:
+                continue
+            title = e["title"]
+            source_name = src["name"]
+            if src["id"] == "google-news":
+                # Google News: naslov je "Naslov - Portal"; izvadak je samo ponovljen naslov
+                if e["origin"]:
+                    source_name = e["origin"]
+                    title = re.sub(rf"\s+-\s+{re.escape(e['origin'])}\s*$", "", title)
+                summary = ""
+            iid = item_id(e["link"], title)
+            if iid not in items:
+                new += 1
+            items[iid] = {
+                "id": iid,
+                "title": title,
+                "link": e["link"],
+                "date": d.isoformat(),
+                "excerpt": excerpt(summary),
+                "source": source_name,
+                "source_id": src["id"],
+                "category": src["category"],
+                "first_seen": items.get(iid, {}).get("first_seen", now.isoformat()),
+            }
+        log(f"[{src['id']}] {len(entries)} u feedu, {new} novih")
+        status.append({"id": src["id"], "ok": True, "new": new})
+
+    # isti naslov s više mjesta (npr. udruga i medij) - zadrži prvi
+    seen_titles, unique = set(), []
+    for it in sorted(items.values(), key=lambda i: i["date"], reverse=True):
+        nt = norm_title(it["title"])
+        if nt in seen_titles or it["date"] < cutoff.isoformat():
+            continue
+        seen_titles.add(nt)
+        unique.append(it)
+    unique = unique[:MAX_ITEMS]
+
+    DATA.parent.mkdir(exist_ok=True)
+    DATA.write_text(json.dumps(unique, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    DOCS.mkdir(exist_ok=True)
+    (DOCS / "index.html").write_text(render_html(unique, sources, now), encoding="utf-8")
+    (DOCS / "feed.xml").write_text(render_feed(unique[:50], now), encoding="utf-8")
+    log(f"Ukupno vijesti: {len(unique)}")
+    return 0 if any(s["ok"] for s in status) else 1
+
+
+MONTHS = ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja",
+          "kolovoza", "rujna", "listopada", "studenoga", "prosinca"]
+
+
+def hr_date(iso: str) -> str:
+    d = datetime.fromisoformat(iso).astimezone(timezone(timedelta(hours=1)))
+    return f"{d.day}. {MONTHS[d.month - 1]} {d.year}."
+
+
+def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
+    e = html.escape
+    cats = sorted({i["category"] for i in items})
+    chips = "".join(f'<button type="button" data-cat="{e(c)}">{e(c)}</button>' for c in cats)
+    rows = []
+    for it in items:
+        rows.append(
+            f'<article data-cat="{e(it["category"])}">'
+            f'<p class="meta"><span class="cat">{e(it["category"])}</span> '
+            f'<time datetime="{e(it["date"])}">{hr_date(it["date"])}</time> · {e(it["source"])}</p>'
+            f'<h2><a href="{e(it["link"])}" rel="noopener">{e(it["title"])}</a></h2>'
+            + (f'<p>{e(it["excerpt"])}</p>' if it["excerpt"] else "")
+            + "</article>"
+        )
+    src_list = "".join(f'<li><a href="{e(s["site"])}" rel="noopener">{e(s["name"])}</a></li>' for s in sources)
+    updated = now.astimezone(timezone(timedelta(hours=1))).strftime("%d. %m. %Y. u %H:%M")
+    return f"""<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{SITE_TITLE} – {SITE_SUBTITLE}</title>
+<meta name="description" content="{SITE_SUBTITLE}. Sažeci vijesti udruga, institucija i medija s poveznicama na izvor.">
+<link rel="alternate" type="application/rss+xml" title="{SITE_TITLE}" href="feed.xml">
+<style>
+:root {{ --bg:#fbfaf7; --fg:#1d1d1f; --muted:#5b5b63; --line:#e3e0d8; --accent:#0b5c8a; --chip:#eef3f6; }}
+@media (prefers-color-scheme: dark) {{
+  :root {{ --bg:#16181b; --fg:#ececec; --muted:#a6a6ad; --line:#2c2f34; --accent:#7cc1ea; --chip:#22282e; }}
+}}
+* {{ box-sizing:border-box; }}
+body {{ margin:0; background:var(--bg); color:var(--fg); font:18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }}
+.wrap {{ max-width:46rem; margin:0 auto; padding:1.5rem 1.1rem 3rem; }}
+header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
+header p {{ margin:.3rem 0 0; color:var(--muted); }}
+nav {{ display:flex; flex-wrap:wrap; gap:.5rem; margin:1.4rem 0 .4rem; }}
+nav button {{ font:inherit; font-size:.95rem; padding:.45rem .9rem; min-height:44px; border:1px solid var(--line);
+  border-radius:999px; background:var(--chip); color:var(--fg); cursor:pointer; }}
+nav button[aria-pressed="true"] {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
+article {{ padding:1.1rem 0; border-bottom:1px solid var(--line); }}
+article h2 {{ margin:.2rem 0 .3rem; font-size:1.2rem; line-height:1.35; }}
+article a {{ color:var(--accent); text-decoration:none; }}
+article a:hover, article a:focus {{ text-decoration:underline; }}
+article p {{ margin:.2rem 0; }}
+.meta {{ color:var(--muted); font-size:.9rem; }}
+.cat {{ display:inline-block; padding:0 .5rem; border-radius:4px; background:var(--chip); font-weight:600; }}
+footer {{ margin-top:2.5rem; color:var(--muted); font-size:.92rem; }}
+footer a {{ color:var(--accent); }}
+.empty {{ color:var(--muted); padding:2rem 0; }}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>{SITE_TITLE}</h1>
+<p>{SITE_SUBTITLE}</p>
+</header>
+<nav aria-label="Kategorije"><button type="button" data-cat="" aria-pressed="true">Sve</button>{chips}</nav>
+<main>
+{"".join(rows) if rows else '<p class="empty">Još nema vijesti.</p>'}
+</main>
+<footer>
+<p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
+Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
+<p>Izvori:</p>
+<ul>{src_list}</ul>
+<p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Bez kolačića i bez praćenja.</p>
+</footer>
+</div>
+<script>
+(function () {{
+  var buttons = document.querySelectorAll('nav button');
+  var articles = document.querySelectorAll('article');
+  buttons.forEach(function (b) {{
+    b.addEventListener('click', function () {{
+      var cat = b.getAttribute('data-cat');
+      buttons.forEach(function (x) {{ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }});
+      articles.forEach(function (a) {{ a.hidden = !!cat && a.getAttribute('data-cat') !== cat; }});
+    }});
+  }});
+}})();
+</script>
+</body>
+</html>
+"""
+
+
+def render_feed(items: list[dict], now: datetime) -> str:
+    e = html.escape
+    entries = "".join(
+        "<item>"
+        f"<title>{e(i['title'])}</title><link>{e(i['link'])}</link>"
+        f"<guid isPermaLink=\"false\">{i['id']}</guid>"
+        f"<pubDate>{email.utils.format_datetime(datetime.fromisoformat(i['date']))}</pubDate>"
+        f"<category>{e(i['category'])}</category>"
+        f"<description>{e((i['source'] + ': ' + i['excerpt']) if i['excerpt'] else i['source'])}</description>"
+        "</item>"
+        for i in items
+    )
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0"><channel>'
+        f"<title>{SITE_TITLE}</title><link>{e(SITE_URL or 'index.html')}</link>"
+        f"<description>{SITE_SUBTITLE}</description><language>hr</language>"
+        f"<lastBuildDate>{email.utils.format_datetime(now)}</lastBuildDate>"
+        f"{entries}</channel></rss>\n"
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,57 @@
+# Sluh novosti
+
+Vijesti za gluhe, nagluhe, osobe s umjetnom pužnicom i njihove obitelji, automatski skupljene iz javnih RSS izvora.
+
+Stranica prikazuje samo **naslov, kratak sažetak, datum, izvor i poveznicu**. Cijeli tekst ostaje na stranici izvora, a slike se ne preuzimaju. Nema kolačića ni praćenja.
+
+## Kako radi
+
+1. GitHub Actions (`.github/workflows/update.yml`) svaka 2 sata pokrene `build.py`.
+2. `build.py` pročita izvore iz `sources.json`. Izvore koji pišu i o drugim temama (`"filter": true`) propušta samo kad vijest sadrži riječi iz `keywords.json`.
+3. Vijesti se čuvaju u `data/items.json`, do 2 godine unatrag i najviše 400 njih, pa ostaju i kad nestanu iz feeda izvora.
+4. Nastaju `docs/index.html` (stranica) i `docs/feed.xml` (vlastiti RSS), a GitHub Pages ih objavljuje.
+
+Potreban je samo Python 3.9+, bez dodatnih knjižnica.
+
+## Postavljanje (jednom)
+
+1. **Settings → Pages**: *Source* = Deploy from a branch, *Branch* = `main`, mapa `/docs`.
+2. **Settings → Actions → General → Workflow permissions**: *Read and write permissions*.
+3. **Actions → Osvježi vijesti → Run workflow**: prvo osvježavanje odmah.
+
+GitHub Pages je besplatan za **javne** repozitorije. Za privatne treba plaćeni GitHub Pro.
+
+## Dodavanje izvora
+
+U `sources.json` dodaj blok:
+
+```json
+{
+  "id": "kratko-ime",
+  "name": "Puno ime izvora",
+  "category": "Udruge",
+  "site": "https://stranica.hr/",
+  "feed": "https://stranica.hr/feed/",
+  "filter": false,
+  "enabled": true
+}
+```
+
+- WordPress stranice gotovo uvijek imaju feed na `/feed/`.
+- `"filter": true` za izvore koji pišu i o drugim temama (npr. pravobraniteljica, mediji).
+- `"enabled": false` privremeno isključuje izvor.
+- Kategorija postaje gumb za filtriranje na stranici.
+
+Ključne riječi su u `keywords.json` (regularni izrazi, pokrivaju padeže: `\bnagluh` hvata nagluhi, nagluhih, nagluhoj…).
+
+## Lokalno isprobavanje
+
+```bash
+python3 build.py
+```
+
+Pa otvori `docs/index.html` u pregledniku.
+
+## Izvori i autorska prava
+
+Prikazuju se samo naslovi i vrlo kratki izvadci s poveznicom na izvor. Na zahtjev izvora njegove se vijesti uklanjaju (`"enabled": false` i brisanje iz `data/items.json`).
