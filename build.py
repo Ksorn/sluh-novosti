@@ -265,8 +265,10 @@ def main() -> int:
     return 0 if any(s["ok"] for s in status) else 1
 
 
-# Redoslijed gumbâ iza "Sve" i "Hrvatska"; kategorije kojih nema ovdje idu iza, po abecedi
+# Redoslijed gumbâ iza "Sve"; kategorije kojih nema ovdje idu iza, po abecedi
 CATEGORY_ORDER = ["Udruge", "Prava i institucije", "Obrazovanje", "Kultura", "Sport", "Mediji", "Europa"]
+# Kategorije koje stoje gore, između "Hrvatska" i "Sve"
+TOP_CATEGORIES = ["Europa"]
 
 AGE_TEXT = {1: "posljednjih godinu dana", 2: "posljednje dvije godine", 3: "posljednje tri godine"}.get(
     MAX_AGE_DAYS // 365, f"posljednjih {MAX_AGE_DAYS} dana")
@@ -289,8 +291,13 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
     hr_count = sum(1 for i in items if i.get("region", "hr") == "hr")
     hr_default = hr_count > 0  # Hrvatska je prva i odabrana kad se stranica otvori
     chips = chip('data-region="hr" aria-pressed="true"', "Hrvatska", hr_count) if hr_default else ""
+    def cat_chip(c: str) -> str:
+        return chip(f'data-cat="{e(c)}"', c, sum(1 for i in items if i["category"] == c))
+    # Europa stoji između Hrvatske i Sve, ostale kategorije idu iza Sve
+    top = [c for c in TOP_CATEGORIES if c in cats]
+    chips += "".join(cat_chip(c) for c in top)
     chips += chip(f'data-cat="" aria-pressed="{"false" if hr_default else "true"}"', "Sve", len(items))
-    chips += "".join(chip(f'data-cat="{e(c)}"', c, sum(1 for i in items if i["category"] == c)) for c in cats)
+    chips += "".join(cat_chip(c) for c in cats if c not in top)
     rows = []
     for it in items:
         rows.append(
