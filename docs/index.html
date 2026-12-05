@@ -113,6 +113,16 @@ html { scroll-behavior:smooth; }
 .src-group h3 { margin:.6rem 0 .3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
 .src-group ul { margin:0; padding-left:1.1rem; }
 .src-group li { margin:.15rem 0; }
+.search { display:flex; align-items:center; gap:.5rem; max-width:40rem; margin:1.2rem 0 0; padding:0 .4rem 0 .8rem;
+  border:1px solid var(--line); border-radius:10px; background:var(--chip); }
+.search:focus-within { outline:2px solid var(--accent); outline-offset:1px; }
+.search svg { width:20px; height:20px; flex:none; color:var(--muted); }
+.search input { flex:1; min-width:0; font:inherit; font-size:1rem; min-height:44px; padding:.5rem 0; border:0; background:transparent; color:var(--fg); outline:none; }
+.search input::-webkit-search-cancel-button { display:none; }
+.search button { font:inherit; font-size:1.3rem; line-height:1; min-width:44px; min-height:44px; border:0; background:transparent; color:var(--muted); cursor:pointer; }
+.search button[hidden] { display:none; }
+.found { margin:.5rem 0 0; color:var(--muted); font-size:.95rem; }
+.found[hidden] { display:none; }
 .empty { color:var(--muted); padding:2rem 0; grid-column:1 / -1; }
 .empty[hidden] { display:none; }
 </style>
@@ -158,6 +168,12 @@ Udruga koja objavljuje na vlastitoj web stranici (npr. u WordPressu) može se ov
 </section>
 <p class="ios-hint" id="push-msg" hidden></p>
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
+<div class="search" role="search">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+<input type="search" id="q" placeholder="Traži vijesti, npr. znakovni jezik" aria-label="Traži vijesti" autocomplete="off" enterkeyhint="search">
+<button type="button" id="q-clear" aria-label="Obriši traženje" hidden>×</button>
+</div>
+<p class="found" id="found" role="status" aria-live="polite" hidden></p>
 <div class="layout">
 <aside><h2>Kategorije</h2><nav aria-label="Kategorije"><button type="button" data-region="hr" aria-pressed="true"><span class="ic" aria-hidden="true"><svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#171796"/><rect width="30" height="13.33" fill="#fff"/><rect width="30" height="6.67" fill="#f00"/><path d="M11.5 5h7v5.5a3.5 3.5 0 0 1-7 0z" fill="#fff" stroke="#f00" stroke-width=".4"/><g fill="#f00"><rect x="11.5" y="5.0" width="1.75" height="1.75"/><rect x="15.0" y="5.0" width="1.75" height="1.75"/><rect x="13.25" y="6.75" width="1.75" height="1.75"/><rect x="16.75" y="6.75" width="1.75" height="1.75"/><rect x="11.5" y="8.5" width="1.75" height="1.75"/><rect x="15.0" y="8.5" width="1.75" height="1.75"/><rect x="13.25" y="10.25" width="1.75" height="1.75"/><rect x="16.75" y="10.25" width="1.75" height="1.75"/></g></svg></span><span class="t">Hrvatska</span> <span class="n">51</span></button><button type="button" data-cat="Europa"><span class="ic" aria-hidden="true"><svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#039"/><g fill="#fc0"><polygon points="15.00,2.15 15.29,3.00 16.19,3.01 15.48,3.55 15.73,4.41 15.00,3.90 14.27,4.41 14.52,3.55 13.81,3.01 14.71,3.00"/><polygon points="18.30,3.03 18.59,3.88 19.49,3.90 18.78,4.44 19.03,5.30 18.30,4.78 17.57,5.30 17.82,4.44 17.11,3.90 18.01,3.88"/><polygon points="20.72,5.45 21.01,6.30 21.90,6.31 21.19,6.85 21.45,7.71 20.72,7.20 19.98,7.71 20.24,6.85 19.53,6.31 20.42,6.30"/><polygon points="21.60,8.75 21.89,9.60 22.79,9.61 22.08,10.15 22.33,11.01 21.60,10.50 20.87,11.01 21.12,10.15 20.41,9.61 21.31,9.60"/><polygon points="20.72,12.05 21.01,12.90 21.90,12.91 21.19,13.45 21.45,14.31 20.72,13.80 19.98,14.31 20.24,13.45 19.53,12.91 20.42,12.90"/><polygon points="18.30,14.47 18.59,15.31 19.49,15.33 18.78,15.87 19.03,16.73 18.30,16.22 17.57,16.73 17.82,15.87 17.11,15.33 18.01,15.31"/><polygon points="15.00,15.35 15.29,16.20 16.19,16.21 15.48,16.75 15.73,17.61 15.00,17.10 14.27,17.61 14.52,16.75 13.81,16.21 14.71,16.20"/><polygon points="11.70,14.47 11.99,15.31 12.89,15.33 12.18,15.87 12.43,16.73 11.70,16.22 10.97,16.73 11.22,15.87 10.51,15.33 11.41,15.31"/><polygon points="9.28,12.05 9.58,12.90 10.47,12.91 9.76,13.45 10.02,14.31 9.28,13.80 8.55,14.31 8.81,13.45 8.10,12.91 8.99,12.90"/><polygon points="8.40,8.75 8.69,9.60 9.59,9.61 8.88,10.15 9.13,11.01 8.40,10.50 7.67,11.01 7.92,10.15 7.21,9.61 8.11,9.60"/><polygon points="9.28,5.45 9.58,6.30 10.47,6.31 9.76,6.85 10.02,7.71 9.28,7.20 8.55,7.71 8.81,6.85 8.10,6.31 8.99,6.30"/><polygon points="11.70,3.03 11.99,3.88 12.89,3.90 12.18,4.44 12.43,5.30 11.70,4.78 10.97,5.30 11.22,4.44 10.51,3.90 11.41,3.88"/></g></svg></span><span class="t">Europa</span> <span class="n">10</span></button><button type="button" data-cat="" aria-pressed="false"><span class="ic" aria-hidden="true">📋</span><span class="t">Sve</span> <span class="n">61</span></button><button type="button" data-cat="Udruge"><span class="ic" aria-hidden="true">🤝</span><span class="t">Udruge</span> <span class="n">13</span></button><button type="button" data-cat="Prava i institucije"><span class="ic" aria-hidden="true">⚖️</span><span class="t">Prava i institucije</span> <span class="n">1</span></button><button type="button" data-cat="Obrazovanje"><span class="ic" aria-hidden="true">🎓</span><span class="t">Obrazovanje</span> <span class="n">10</span></button><button type="button" data-cat="Kultura"><span class="ic" aria-hidden="true">🎭</span><span class="t">Kultura</span> <span class="n">10</span></button><button type="button" data-cat="Sport"><span class="ic" aria-hidden="true">⚽</span><span class="t">Sport</span> <span class="n">10</span></button><button type="button" data-cat="Mediji"><span class="ic" aria-hidden="true">📰</span><span class="t">Mediji</span> <span class="n">7</span></button></nav>
 <a class="to-sources" href="#izvori">Izvori <span aria-hidden="true">↓</span></a>
@@ -190,7 +206,7 @@ S nekih portala (Telegram, ICV, DubrovnikNet) uzimamo i rezultate njihove traži
 <p class="note">Poruku dostavlja usluga Web3Forms. Ime, e-mail i poruku koristimo samo da vam odgovorimo.</p>
 </form>
 </section>
-<p>Zadnje osvježavanje: 05. 12. 2026. u 21:04 · <a href="feed.xml">RSS</a> · Ova stranica nema kolačića ni praćenja.
+<p>Zadnje osvježavanje: 05. 12. 2026. u 21:19 · <a href="feed.xml">RSS</a> · Ova stranica nema kolačića ni praćenja.
 Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez imena i e-maila); isključivanjem se briše.</p>
 </footer>
 </div>
@@ -296,23 +312,37 @@ Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez ime
     });
   }
 
-  /* Filter */
+  /* Filter i traženje */
   var buttons = document.querySelectorAll('nav button');
   var articles = document.querySelectorAll('article');
-  buttons.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var cat = b.getAttribute('data-cat');
-      var region = b.getAttribute('data-region');
-      buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      var shown = 0;
-      articles.forEach(function (a) {
-        a.hidden = region ? a.getAttribute('data-region') !== region
-                          : (!!cat && a.getAttribute('data-cat') !== cat);
-        if (!a.hidden) shown++;
-      });
-      document.getElementById('empty').hidden = shown > 0;
+  var q = document.getElementById('q'), qClear = document.getElementById('q-clear'), found = document.getElementById('found');
+  var emptyEl = document.getElementById('empty'), emptyText = emptyEl.textContent;
+  /* mala slova i bez kvačica (č→c, đ→d...), da "cesto" nađe i "često" */
+  var fold = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); };
+  var texts = Array.prototype.map.call(articles, function (a) { return fold(a.textContent); });
+  var active = document.querySelector('nav button[aria-pressed="true"]') || buttons[0];
+  var apply = function () {
+    var words = fold(q.value).split(/\s+/).filter(Boolean), shown = 0;
+    var cat = active.getAttribute('data-cat'), region = active.getAttribute('data-region');
+    buttons.forEach(function (x) { x.setAttribute('aria-pressed', !words.length && x === active ? 'true' : 'false'); });
+    articles.forEach(function (a, i) {
+      a.hidden = words.length
+        ? !words.every(function (w) { return texts[i].indexOf(w) !== -1; })   /* traži u svim kategorijama */
+        : (region ? a.getAttribute('data-region') !== region : (!!cat && a.getAttribute('data-cat') !== cat));
+      if (!a.hidden) shown++;
     });
+    qClear.hidden = !q.value;
+    found.hidden = !words.length;
+    found.textContent = words.length ? (shown ? 'Pronađeno: ' + shown + ' (u svim kategorijama)' : '') : '';
+    emptyEl.textContent = words.length ? 'Nema vijesti za "' + q.value.trim() + '".' : emptyText;
+    emptyEl.hidden = shown > 0;
+  };
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { active = b; q.value = ''; apply(); });
   });
+  q.addEventListener('input', apply);
+  q.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { q.value = ''; apply(); } });
+  qClear.addEventListener('click', function () { q.value = ''; apply(); q.focus(); });
 })();
 </script>
 </body>
