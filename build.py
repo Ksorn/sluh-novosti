@@ -269,7 +269,14 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
             + (f'<p>{e(it["excerpt"])}</p>' if it["excerpt"] else "")
             + "</article>"
         )
-    src_list = "".join(f'<li><a href="{e(s["site"])}" rel="noopener">{e(s["name"])}</a></li>' for s in sources)
+    src_cats = [c for c in CATEGORY_ORDER if any(s["category"] == c for s in sources)]
+    src_cats += sorted({s["category"] for s in sources} - set(src_cats))
+    src_list = "".join(
+        f'<div class="src-group"><h3>{e(c)}</h3><ul>'
+        + "".join(f'<li><a href="{e(s["site"])}" rel="noopener">{e(s["name"])}</a></li>'
+                  for s in sources if s["category"] == c)
+        + "</ul></div>"
+        for c in src_cats)
     updated = now.astimezone(timezone(timedelta(hours=1))).strftime("%d. %m. %Y. u %H:%M")
     return f"""<!DOCTYPE html>
 <html lang="hr">
@@ -337,6 +344,11 @@ article p {{ margin:.2rem 0; }}
 .cat {{ display:inline-block; padding:0 .5rem; border-radius:4px; background:var(--chip); font-weight:600; }}
 footer {{ margin-top:2.5rem; color:var(--muted); font-size:.92rem; }}
 footer a {{ color:var(--accent); }}
+.src-title {{ margin:1.6rem 0 .6rem; font-size:1rem; color:var(--fg); }}
+.sources {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:.4rem 2rem; }}
+.src-group h3 {{ margin:.6rem 0 .3rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
+.src-group ul {{ margin:0; padding-left:1.1rem; }}
+.src-group li {{ margin:.15rem 0; }}
 .empty {{ color:var(--muted); padding:2rem 0; grid-column:1 / -1; }}
 </style>
 </head>
@@ -370,8 +382,8 @@ footer a {{ color:var(--accent); }}
 <footer>
 <p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
 Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
-<p>Izvori:</p>
-<ul>{src_list}</ul>
+<h2 class="src-title">Izvori</h2>
+<div class="sources">{src_list}</div>
 <p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Bez kolačića i bez praćenja.
 Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez imena i e-maila); isključivanjem se briše.</p>
 </footer>
