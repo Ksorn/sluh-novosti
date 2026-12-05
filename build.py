@@ -231,10 +231,13 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
     e = html.escape
     present = {i["category"] for i in items}
     cats = [c for c in CATEGORY_ORDER if c in present] + sorted(present - set(CATEGORY_ORDER))
-    chips = ""
-    if any(i.get("region", "hr") == "hr" for i in items):
-        chips += '<button type="button" data-region="hr">Hrvatska</button>'
-    chips += "".join(f'<button type="button" data-cat="{e(c)}">{e(c)}</button>' for c in cats)
+    def chip(attr: str, label: str, count: int) -> str:
+        return f'<button type="button" {attr}>{e(label)} <span class="n">{count}</span></button>'
+    chips = chip('data-cat="" aria-pressed="true"', "Sve", len(items))
+    hr_count = sum(1 for i in items if i.get("region", "hr") == "hr")
+    if hr_count:
+        chips += chip('data-region="hr"', "Hrvatska", hr_count)
+    chips += "".join(chip(f'data-cat="{e(c)}"', c, sum(1 for i in items if i["category"] == c)) for c in cats)
     rows = []
     for it in items:
         rows.append(
@@ -273,7 +276,7 @@ def render_html(items: list[dict], sources: list[dict], now: datetime) -> str:
 }}
 * {{ box-sizing:border-box; }}
 body {{ margin:0; background:var(--bg); color:var(--fg); font:18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }}
-.wrap {{ max-width:70rem; margin:0 auto; padding:1.5rem 1.1rem 3rem; }}
+.wrap {{ max-width:80rem; margin:0 auto; padding:1.5rem 1.1rem 3rem; }}
 header {{ display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:.8rem 1.5rem; }}
 header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
 .tools {{ display:flex; gap:.5rem; flex-wrap:wrap; }}
@@ -285,7 +288,18 @@ header h1 {{ margin:0; font-size:2rem; letter-spacing:-.01em; }}
 .ios-hint {{ margin:.8rem 0 0; padding:.7rem .9rem; border-radius:10px; background:var(--chip); font-size:.95rem; }}
 .ios-hint[hidden] {{ display:none; }}
 header p {{ margin:.3rem 0 0; color:var(--muted); }}
-nav {{ display:flex; flex-wrap:wrap; gap:.5rem; margin:1.4rem 0 .4rem; }}
+.layout {{ display:grid; grid-template-columns:1fr; gap:0 3rem; margin-top:1.4rem; }}
+aside h2 {{ display:none; margin:0 0 .6rem; font-size:.85rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
+nav {{ display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 .4rem; }}
+nav .n {{ font-size:.8em; opacity:.7; margin-left:.15rem; }}
+@media (min-width: 1000px) {{
+  .layout {{ grid-template-columns:14rem 1fr; }}
+  aside {{ position:sticky; top:1rem; align-self:start; padding-top:1.1rem; }}
+  aside h2 {{ display:block; }}
+  nav {{ flex-direction:column; flex-wrap:nowrap; gap:.3rem; }}
+  nav button {{ border-radius:10px; text-align:left; display:flex; justify-content:space-between; align-items:center; }}
+  nav button[data-region="hr"] {{ margin-bottom:.5rem; }}
+}}
 nav button {{ font:inherit; font-size:.95rem; padding:.45rem .9rem; min-height:44px; border:1px solid var(--line);
   border-radius:999px; background:var(--chip); color:var(--fg); cursor:pointer; }}
 nav button[aria-pressed="true"] {{ background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600; }}
@@ -321,10 +335,12 @@ footer a {{ color:var(--accent); }}
 </div>
 </header>
 <p class="ios-hint" id="ios-hint" hidden>Na iPhoneu: dodirnite <b>Dijeli</b> (kvadrat sa strelicom) pa <b>Dodaj na početni zaslon</b>.</p>
-<nav aria-label="Kategorije"><button type="button" data-cat="" aria-pressed="true">Sve</button>{chips}</nav>
+<div class="layout">
+<aside><h2>Kategorije</h2><nav aria-label="Kategorije">{chips}</nav></aside>
 <main>
 {"".join(rows) if rows else '<p class="empty">Još nema vijesti.</p>'}
 </main>
+</div>
 <footer>
 <p>Vijesti se skupljaju automatski iz javnih izvora. Prikazuju se samo naslov i kratak sažetak; cijeli tekst je na stranici izvora.
 Ako želite da vaš izvor uklonimo ili dodamo, javite se.</p>
