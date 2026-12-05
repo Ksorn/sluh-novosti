@@ -28,7 +28,7 @@ self.addEventListener('fetch', (e) => {
 });
 
 // Obavijesti: poruka ne nosi tekst, pa se zadnja vijest dohvati s Workera (adresa se zapiše pri prijavi).
-const PUSH_WORKER_URL = '';
+const PUSH_WORKER_URL = 'https://sluh-novosti.shoxilabs-dev.workers.dev';
 
 self.addEventListener('push', (e) => {
   const fallback = { title: 'Sluh novosti', body: 'Stigle su nove vijesti.', url: './' };
