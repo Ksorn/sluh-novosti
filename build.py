@@ -422,10 +422,14 @@ html {{ scroll-behavior:smooth; }}
   border:1px dashed var(--line); border-radius:10px; color:var(--accent); text-decoration:none; font-size:.95rem; }}
 .to-sources:hover, .to-sources:focus {{ border-style:solid; border-color:var(--accent); }}
 @media (min-width: 1000px) {{ .to-sources {{ display:flex; justify-content:space-between; margin-top:.8rem; }} }}
-.contact {{ display:grid; gap:.8rem; max-width:36rem; margin:.4rem 0 1.6rem; }}
+.contact-box {{ scroll-margin-top:1rem; max-width:40rem; margin:2.2rem 0 1.8rem; padding:1.2rem 1.3rem 1.3rem;
+  background:var(--chip); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:12px; }}
+.contact-box h2 {{ margin:0 0 .3rem; font-size:1.25rem; color:var(--fg); }}
+.contact-box > p {{ margin:0 0 .9rem; color:var(--fg); }}
+.contact {{ display:grid; gap:.8rem; }}
 .contact label {{ display:grid; gap:.3rem; color:var(--fg); font-size:.95rem; }}
 .contact input, .contact textarea {{ font:inherit; font-size:1rem; padding:.6rem .75rem; min-height:44px; border:1px solid var(--line);
-  border-radius:10px; background:var(--chip); color:var(--fg); width:100%; }}
+  border-radius:10px; background:var(--bg); color:var(--fg); width:100%; }}
 .contact textarea {{ resize:vertical; }}
 .contact input:focus, .contact textarea:focus {{ outline:2px solid var(--accent); outline-offset:1px; }}
 .contact button {{ justify-self:start; font:inherit; font-weight:600; min-height:44px; padding:.5rem 1.3rem; border:0; border-radius:10px;
@@ -498,7 +502,8 @@ Ako želite da vaš izvor uklonimo ili dodamo, <a href="#kontakt">javite se</a>.
 S nekih portala (Telegram, ICV, DubrovnikNet) uzimamo i rezultate njihove tražilice, pa se vide i stariji članci.</p>
 <h2 class="src-title" id="izvori">Izvori</h2>
 <div class="sources">{src_list}</div>
-<h2 class="src-title" id="kontakt">Javite se</h2>
+<section class="contact-box" id="kontakt" aria-labelledby="kontakt-naslov">
+<h2 id="kontakt-naslov">✉️ Javite se</h2>
 <p>Želite li da vaš izvor dodamo ili uklonimo, ili ste uočili grešku? Napišite nam.</p>
 <form class="contact" action="https://api.web3forms.com/submit" method="POST">
 <input type="hidden" name="access_key" value="{WEB3FORMS_KEY}">
@@ -512,6 +517,7 @@ S nekih portala (Telegram, ICV, DubrovnikNet) uzimamo i rezultate njihove traži
 <button type="submit">Pošalji</button>
 <p class="note">Poruku dostavlja usluga Web3Forms. Ime, e-mail i poruku koristimo samo da vam odgovorimo.</p>
 </form>
+</section>
 <p>Zadnje osvježavanje: {updated} · <a href="feed.xml">RSS</a> · Ova stranica nema kolačića ni praćenja.
 Za obavijesti se pamti samo adresa za dostavu koju daje vaš preglednik (bez imena i e-maila); isključivanjem se briše.</p>
 </footer>
